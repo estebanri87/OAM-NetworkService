@@ -50,6 +50,7 @@
 		}
 	],
 	"settings": {
+		"scm.repositories.visible": 20,
 		"cSpell.language": "en,de,de-DE",
 		"C_Cpp.autoAddFileAssociations": false,
 		"files.associations": {
