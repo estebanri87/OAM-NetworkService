@@ -6,6 +6,8 @@ Die Anwendung stellt netzwerkbasierte Dienste auf dem KNX Bus zur Verfügung:
 - Sonos – Steuerung von Sonos-Lautsprechern über die lokale Schnittstelle (nur ESP32)
 - Logikmodule und Funktionsblöcke
 
+Das Gerät hat eine Weboberfläche (in der ETS unter Netzwerk aktivierbar, Aufruf über die IP-Adresse) mit Gerätekonsole und je einer Statusseite für Sonos, Roborock, WelcomeIP, Solarman PV und EnergyEdge.
+
 ## Anwendungsdokumentation
 
 Die detaillierten Beschreibungen der Module sind hier zu finden:

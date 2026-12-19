@@ -15,10 +15,17 @@
 #include "RoborockModule.h"
 #ifdef ARDUINO_ARCH_ESP32
 #include "SonosModule.h"
+#include <esp_heap_caps.h>
 #endif
 
 void setup()
 {
+#ifdef ARDUINO_ARCH_ESP32
+    // Internal RAM is scarce (about 35 KiB free once configured), PSRAM is nearly empty.
+    // Default sends only blocks > 4096 bytes to PSRAM; lower the limit so module objects
+    // and buffers go there and internal RAM stays free for tasks, semaphores and lwIP.
+    heap_caps_malloc_extmem_enable(16);
+#endif
 #ifdef FIRMWARE_REVISION
     openknx.init();
 #else
