@@ -13,7 +13,9 @@
 #include "SolarmanPVModule.h"
 #include "WelcomeIPModule.h"
 #include "RoborockModule.h"
-#include "GoodWeModule.h"
+#ifdef ARDUINO_ARCH_ESP32
+#include "SonosModule.h"
+#endif
 
 void setup()
 {
@@ -42,7 +44,9 @@ void setup()
 #ifdef OPENKNX_ROBOROCK
     openknx.addModule(13, openknxRoborockModule);
 #endif
-    openknx.addModule(14, openknxGoodWeModule);
+#ifdef ARDUINO_ARCH_ESP32
+    openknx.addModule(15, openknxSonosModule);
+#endif
     openknx.setup();
 }
 

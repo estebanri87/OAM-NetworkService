@@ -76,13 +76,26 @@
     <op:verify File="../lib/OFM-Roborock/library.json" ModuleVersion="%ROB_VerifyVersion%" />
   </op:define>
 
-  <op:define prefix="GDW" ModuleType="32"
-    share="../lib/OFM-GoodWe/src/GoodWe.share.xml"
-    template="../lib/OFM-GoodWe/src/GoodWe.templ.xml"
-    NumChannels="2"
-    KoSingleOffset="1300"
-    KoOffset="1310">
-    <op:verify File="../lib/OFM-GoodWe/library.json" ModuleVersion="%GDW_VerifyVersion%" />
+  <op:define prefix="SON" ModuleType="20"
+    share="../lib/OFM-Sonos/src/SonosModule.share.xml"
+    template="../lib/OFM-Sonos/src/SonosModule.templ.xml"
+    NumChannels="30"
+    KoOffset="1300">
+    <op:verify File="../lib/OFM-Sonos/library.json" ModuleVersion="%SON_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="SONSRC" ModuleType="21"
+    share="../lib/OFM-Sonos/src/SonosModule.Sources.share.xml"
+    template="../lib/OFM-Sonos/src/SonosModule.Sources.templ.xml"
+    NumChannels="20">
+    <op:verify File="../lib/OFM-Sonos/library.json" ModuleVersion="%SON_VerifyVersion%" />
+  </op:define>
+
+  <op:define prefix="SONNOT" ModuleType="25"
+    share="../lib/OFM-Sonos/src/SonosModule.Notifications.share.xml"
+    template="../lib/OFM-Sonos/src/SonosModule.Notifications.templ.xml"
+    NumChannels="10">
+    <op:verify File="../lib/OFM-Sonos/library.json" ModuleVersion="%SON_VerifyVersion%" />
   </op:define>
 
   <op:define prefix="LOG" ModuleType="10"
