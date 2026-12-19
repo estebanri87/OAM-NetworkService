@@ -79,7 +79,7 @@
   <op:define prefix="SON" ModuleType="20"
     share="../lib/OFM-Sonos/src/SonosModule.share.xml"
     template="../lib/OFM-Sonos/src/SonosModule.templ.xml"
-    NumChannels="30"
+    NumChannels="15"
     KoOffset="1300">
     <op:verify File="../lib/OFM-Sonos/library.json" ModuleVersion="%SON_VerifyVersion%" />
   </op:define>
