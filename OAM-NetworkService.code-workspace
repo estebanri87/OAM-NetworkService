@@ -4,9 +4,6 @@
 			"path": "."
 		},
 		{
-			"path": "../OFM-SIPClientModule"
-		},
-		{
 			"path": "./lib/OFM-Network"
 		},
 		{

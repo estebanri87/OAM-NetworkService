@@ -32,15 +32,6 @@
     <op:verify File="../lib/OFM-ConfigTransfer/library.json" ModuleVersion="%UCT_VerifyVersion%" />
   </op:define>
 
-  <op:define prefix="SIP" ModuleType="22"
-    share="../lib/OFM-SIPClientModule/src/SIPClientModule.share.xml"
-    template="../lib/OFM-SIPClientModule/src/SIPClientModule.templ.xml"
-    NumChannels="5"
-    KoSingleOffset="400"
-    KoOffset="401">
-    <op:verify File="../lib/OFM-SIPClientModule/library.json" ModuleVersion="%SIP_VerifyVersion%" />
-  </op:define>
-
   <op:define prefix="EEX" ModuleType="27"
     share="../lib/OFM-EnergyEdgeModule/src/EnergyEdgeModule.share.xml"
     template="../lib/OFM-EnergyEdgeModule/src/EnergyEdgeModule.templ.xml"

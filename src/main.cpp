@@ -8,7 +8,6 @@
 #endif
 #include "Logic.h"
 #include "FunctionBlocksModule.h"
-#include "SIPModule.h"
 #include "EnergyEdgeModule.h"
 #include "SolarmanPVModule.h"
 #include "WelcomeIPModule.h"
@@ -42,7 +41,6 @@ void setup()
     openknx.addModule(6, openknxFileTransferModule);
 #endif
     openknx.addModule(9, openknxFunctionBlocksModule);
-    openknx.addModule(7, openknxSIPModule);
     openknx.addModule(10, openknxEnergyEdgeModule);
     openknx.addModule(11, openknxSolarmanPVModule);
 #ifdef OPENKNX_WELCOMEIP
