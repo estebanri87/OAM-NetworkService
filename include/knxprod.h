@@ -24,10 +24,10 @@
 #define MAIN_FirmwareName "Netzwerk Dienste (Beta)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 47
-#define MAIN_ApplicationVersion 22
+#define MAIN_ApplicationVersion 23
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 24894
+#define MAIN_ParameterSize 24909
 #define MAIN_MaxKoNumber 1779
 #define MAIN_OrderNumber "OpenKNX-SR-NET"
 #define BASE_ModuleVersion 25
@@ -37,9 +37,9 @@
 #define SPV_ModuleVersion 5
 #define WIP_ModuleVersion 2
 #define ROB_ModuleVersion 1
-#define SON_ModuleVersion 8
-#define SONSRC_ModuleVersion 8
-#define SONNOT_ModuleVersion 8
+#define SON_ModuleVersion 9
+#define SONSRC_ModuleVersion 9
+#define SONNOT_ModuleVersion 9
 #define LOG_ModuleVersion 69
 #define FCB_ModuleVersion 11
 // Parameter with single occurrence
@@ -4390,7 +4390,7 @@
 
 // Parameter per channel
 #define SON_ParamBlockOffset 8127
-#define SON_ParamBlockSize 9
+#define SON_ParamBlockSize 10
 #define SON_ParamCalcIndex(index) (index + SON_ParamBlockOffset + _channelIndex * SON_ParamBlockSize)
 
 #define SON_CHSonosChannelUsage                  0      // 7 Bits, Bit 7-1
@@ -4408,7 +4408,34 @@
 #define SON_CHDisableOnlineMonitor               7      // 1 Bit, Bit 6
 #define     SON_CHDisableOnlineMonitorMask 0x40
 #define     SON_CHDisableOnlineMonitorShift 6
+#define SON_CHTrackSkipCombined                  7      // 1 Bit, Bit 5
+#define     SON_CHTrackSkipCombinedMask 0x20
+#define     SON_CHTrackSkipCombinedShift 5
+#define SON_CHHideStop                           7      // 1 Bit, Bit 4
+#define     SON_CHHideStopMask 0x10
+#define     SON_CHHideStopShift 4
+#define SON_CHHideVolumeRelative                 7      // 1 Bit, Bit 3
+#define     SON_CHHideVolumeRelativeMask 0x08
+#define     SON_CHHideVolumeRelativeShift 3
+#define SON_CHHideGroupVolumeRelative            7      // 1 Bit, Bit 2
+#define     SON_CHHideGroupVolumeRelativeMask 0x04
+#define     SON_CHHideGroupVolumeRelativeShift 2
+#define SON_CHHideGroupMute                      7      // 1 Bit, Bit 1
+#define     SON_CHHideGroupMuteMask 0x02
+#define     SON_CHHideGroupMuteShift 1
+#define SON_CHHideJoinChannel                    7      // 1 Bit, Bit 0
+#define     SON_CHHideJoinChannelMask 0x01
+#define     SON_CHHideJoinChannelShift 0
 #define SON_CHStandardNotification               8      // uint8_t
+#define SON_CHHideSource                         9      // 1 Bit, Bit 7
+#define     SON_CHHideSourceMask 0x80
+#define     SON_CHHideSourceShift 7
+#define SON_CHHideTrackInfo                      9      // 1 Bit, Bit 6
+#define     SON_CHHideTrackInfoMask 0x40
+#define     SON_CHHideTrackInfoShift 6
+#define SON_CHHideShuffleRepeat                  9      // 1 Bit, Bit 5
+#define     SON_CHHideShuffleRepeatMask 0x20
+#define     SON_CHHideShuffleRepeatShift 5
 
 // Verwendung
 #define ParamSON_CHSonosChannelUsage                 (PT_SONSonosChannelUsage)((knx.paramByte(SON_ParamCalcIndex(SON_CHSonosChannelUsage)) & SON_CHSonosChannelUsageMask) >> SON_CHSonosChannelUsageShift)
@@ -4424,8 +4451,26 @@
 #define ParamSON_CHChannelEnableKo                   ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHChannelEnableKo)) & SON_CHChannelEnableKoMask))
 // Überwachung des Online Status abschalten
 #define ParamSON_CHDisableOnlineMonitor              ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHDisableOnlineMonitor)) & SON_CHDisableOnlineMonitorMask))
+// Titelwechsel über
+#define ParamSON_CHTrackSkipCombined                 ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHTrackSkipCombined)) & SON_CHTrackSkipCombinedMask))
+// Objekt „Stoppen“ anzeigen
+#define ParamSON_CHHideStop                          ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideStop)) & SON_CHHideStopMask))
+// Objekt „Lautstärke Verringern/Erhöhen“ anzeigen
+#define ParamSON_CHHideVolumeRelative                ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideVolumeRelative)) & SON_CHHideVolumeRelativeMask))
+// Objekt „Gruppenlautstärke Verringern/Erhöhen“ anzeigen
+#define ParamSON_CHHideGroupVolumeRelative           ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideGroupVolumeRelative)) & SON_CHHideGroupVolumeRelativeMask))
+// Objekte „Gruppe Mute“ anzeigen
+#define ParamSON_CHHideGroupMute                     ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideGroupMute)) & SON_CHHideGroupMuteMask))
+// Objekt „Kanal Nr beitreten“ anzeigen
+#define ParamSON_CHHideJoinChannel                   ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideJoinChannel)) & SON_CHHideJoinChannelMask))
 // Standard Benachrichtung Nr
 #define ParamSON_CHStandardNotification              (knx.paramByte(SON_ParamCalcIndex(SON_CHStandardNotification)))
+// Objekte „Tonquelle“ anzeigen
+#define ParamSON_CHHideSource                        ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideSource)) & SON_CHHideSourceMask))
+// Objekte „Titel, Künstler, Album“ anzeigen
+#define ParamSON_CHHideTrackInfo                     ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideTrackInfo)) & SON_CHHideTrackInfoMask))
+// Objekte „Zufallswiedergabe, Wiederholen“ anzeigen
+#define ParamSON_CHHideShuffleRepeat                 ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideShuffleRepeat)) & SON_CHHideShuffleRepeatMask))
 
 // deprecated
 #define SON_KoOffset 1300
@@ -4536,7 +4581,7 @@
 #define SONSRC_ChannelCount 20
 
 // Parameter per channel
-#define SONSRC_ParamBlockOffset 8262
+#define SONSRC_ParamBlockOffset 8277
 #define SONSRC_ParamBlockSize 322
 #define SONSRC_ParamCalcIndex(index) (index + SONSRC_ParamBlockOffset + _channelIndex * SONSRC_ParamBlockSize)
 
@@ -4575,7 +4620,7 @@
 #define SONNOT_ChannelCount 10
 
 // Parameter per channel
-#define SONNOT_ParamBlockOffset 14702
+#define SONNOT_ParamBlockOffset 14717
 #define SONNOT_ParamBlockSize 152
 #define SONNOT_ParamCalcIndex(index) (index + SONNOT_ParamBlockOffset + _channelIndex * SONNOT_ParamBlockSize)
 
@@ -4616,272 +4661,272 @@
 // Kanalaktivität
 #define ParamSONNOT_NotificationActive                  ((bool)(knx.paramByte(SONNOT_ParamCalcIndex(SONNOT_NotificationActive)) & SONNOT_NotificationActiveMask))
 
-#define LOG_VisibleChannels                     16222      // uint8_t
-#define LOG_VacationKo                          16223      // 1 Bit, Bit 7
+#define LOG_VisibleChannels                     16237      // uint8_t
+#define LOG_VacationKo                          16238      // 1 Bit, Bit 7
 #define     LOG_VacationKoMask 0x80
 #define     LOG_VacationKoShift 7
-#define LOG_HolidayKo                           16223      // 1 Bit, Bit 6
+#define LOG_HolidayKo                           16238      // 1 Bit, Bit 6
 #define     LOG_HolidayKoMask 0x40
 #define     LOG_HolidayKoShift 6
-#define LOG_VacationRead                        16223      // 1 Bit, Bit 5
+#define LOG_VacationRead                        16238      // 1 Bit, Bit 5
 #define     LOG_VacationReadMask 0x20
 #define     LOG_VacationReadShift 5
-#define LOG_HolidaySend                         16223      // 1 Bit, Bit 4
+#define LOG_HolidaySend                         16238      // 1 Bit, Bit 4
 #define     LOG_HolidaySendMask 0x10
 #define     LOG_HolidaySendShift 4
-#define LOG_Neujahr                             16224      // 1 Bit, Bit 7
+#define LOG_Neujahr                             16239      // 1 Bit, Bit 7
 #define     LOG_NeujahrMask 0x80
 #define     LOG_NeujahrShift 7
-#define LOG_DreiKoenige                         16224      // 1 Bit, Bit 6
+#define LOG_DreiKoenige                         16239      // 1 Bit, Bit 6
 #define     LOG_DreiKoenigeMask 0x40
 #define     LOG_DreiKoenigeShift 6
-#define LOG_Weiberfastnacht                     16224      // 1 Bit, Bit 5
+#define LOG_Weiberfastnacht                     16239      // 1 Bit, Bit 5
 #define     LOG_WeiberfastnachtMask 0x20
 #define     LOG_WeiberfastnachtShift 5
-#define LOG_Rosenmontag                         16224      // 1 Bit, Bit 4
+#define LOG_Rosenmontag                         16239      // 1 Bit, Bit 4
 #define     LOG_RosenmontagMask 0x10
 #define     LOG_RosenmontagShift 4
-#define LOG_Fastnachtsdienstag                  16224      // 1 Bit, Bit 3
+#define LOG_Fastnachtsdienstag                  16239      // 1 Bit, Bit 3
 #define     LOG_FastnachtsdienstagMask 0x08
 #define     LOG_FastnachtsdienstagShift 3
-#define LOG_Aschermittwoch                      16224      // 1 Bit, Bit 2
+#define LOG_Aschermittwoch                      16239      // 1 Bit, Bit 2
 #define     LOG_AschermittwochMask 0x04
 #define     LOG_AschermittwochShift 2
-#define LOG_Frauentag                           16224      // 1 Bit, Bit 1
+#define LOG_Frauentag                           16239      // 1 Bit, Bit 1
 #define     LOG_FrauentagMask 0x02
 #define     LOG_FrauentagShift 1
-#define LOG_Gruendonnerstag                     16224      // 1 Bit, Bit 0
+#define LOG_Gruendonnerstag                     16239      // 1 Bit, Bit 0
 #define     LOG_GruendonnerstagMask 0x01
 #define     LOG_GruendonnerstagShift 0
-#define LOG_Karfreitag                          16225      // 1 Bit, Bit 7
+#define LOG_Karfreitag                          16240      // 1 Bit, Bit 7
 #define     LOG_KarfreitagMask 0x80
 #define     LOG_KarfreitagShift 7
-#define LOG_Ostersonntag                        16225      // 1 Bit, Bit 6
+#define LOG_Ostersonntag                        16240      // 1 Bit, Bit 6
 #define     LOG_OstersonntagMask 0x40
 #define     LOG_OstersonntagShift 6
-#define LOG_Ostermontag                         16225      // 1 Bit, Bit 5
+#define LOG_Ostermontag                         16240      // 1 Bit, Bit 5
 #define     LOG_OstermontagMask 0x20
 #define     LOG_OstermontagShift 5
-#define LOG_TagDerArbeit                        16225      // 1 Bit, Bit 4
+#define LOG_TagDerArbeit                        16240      // 1 Bit, Bit 4
 #define     LOG_TagDerArbeitMask 0x10
 #define     LOG_TagDerArbeitShift 4
-#define LOG_Himmelfahrt                         16225      // 1 Bit, Bit 3
+#define LOG_Himmelfahrt                         16240      // 1 Bit, Bit 3
 #define     LOG_HimmelfahrtMask 0x08
 #define     LOG_HimmelfahrtShift 3
-#define LOG_Pfingstsonntag                      16225      // 1 Bit, Bit 2
+#define LOG_Pfingstsonntag                      16240      // 1 Bit, Bit 2
 #define     LOG_PfingstsonntagMask 0x04
 #define     LOG_PfingstsonntagShift 2
-#define LOG_Pfingstmontag                       16225      // 1 Bit, Bit 1
+#define LOG_Pfingstmontag                       16240      // 1 Bit, Bit 1
 #define     LOG_PfingstmontagMask 0x02
 #define     LOG_PfingstmontagShift 1
-#define LOG_Fronleichnam                        16225      // 1 Bit, Bit 0
+#define LOG_Fronleichnam                        16240      // 1 Bit, Bit 0
 #define     LOG_FronleichnamMask 0x01
 #define     LOG_FronleichnamShift 0
-#define LOG_Friedensfest                        16226      // 1 Bit, Bit 7
+#define LOG_Friedensfest                        16241      // 1 Bit, Bit 7
 #define     LOG_FriedensfestMask 0x80
 #define     LOG_FriedensfestShift 7
-#define LOG_MariaHimmelfahrt                    16226      // 1 Bit, Bit 6
+#define LOG_MariaHimmelfahrt                    16241      // 1 Bit, Bit 6
 #define     LOG_MariaHimmelfahrtMask 0x40
 #define     LOG_MariaHimmelfahrtShift 6
-#define LOG_DeutscheEinheit                     16226      // 1 Bit, Bit 5
+#define LOG_DeutscheEinheit                     16241      // 1 Bit, Bit 5
 #define     LOG_DeutscheEinheitMask 0x20
 #define     LOG_DeutscheEinheitShift 5
-#define LOG_Reformationstag                     16226      // 1 Bit, Bit 4
+#define LOG_Reformationstag                     16241      // 1 Bit, Bit 4
 #define     LOG_ReformationstagMask 0x10
 #define     LOG_ReformationstagShift 4
-#define LOG_Allerheiligen                       16226      // 1 Bit, Bit 3
+#define LOG_Allerheiligen                       16241      // 1 Bit, Bit 3
 #define     LOG_AllerheiligenMask 0x08
 #define     LOG_AllerheiligenShift 3
-#define LOG_BussBettag                          16226      // 1 Bit, Bit 2
+#define LOG_BussBettag                          16241      // 1 Bit, Bit 2
 #define     LOG_BussBettagMask 0x04
 #define     LOG_BussBettagShift 2
-#define LOG_Advent1                             16226      // 1 Bit, Bit 1
+#define LOG_Advent1                             16241      // 1 Bit, Bit 1
 #define     LOG_Advent1Mask 0x02
 #define     LOG_Advent1Shift 1
-#define LOG_Advent2                             16226      // 1 Bit, Bit 0
+#define LOG_Advent2                             16241      // 1 Bit, Bit 0
 #define     LOG_Advent2Mask 0x01
 #define     LOG_Advent2Shift 0
-#define LOG_Advent3                             16227      // 1 Bit, Bit 7
+#define LOG_Advent3                             16242      // 1 Bit, Bit 7
 #define     LOG_Advent3Mask 0x80
 #define     LOG_Advent3Shift 7
-#define LOG_Advent4                             16227      // 1 Bit, Bit 6
+#define LOG_Advent4                             16242      // 1 Bit, Bit 6
 #define     LOG_Advent4Mask 0x40
 #define     LOG_Advent4Shift 6
-#define LOG_Heiligabend                         16227      // 1 Bit, Bit 5
+#define LOG_Heiligabend                         16242      // 1 Bit, Bit 5
 #define     LOG_HeiligabendMask 0x20
 #define     LOG_HeiligabendShift 5
-#define LOG_Weihnachtstag1                      16227      // 1 Bit, Bit 4
+#define LOG_Weihnachtstag1                      16242      // 1 Bit, Bit 4
 #define     LOG_Weihnachtstag1Mask 0x10
 #define     LOG_Weihnachtstag1Shift 4
-#define LOG_Weihnachtstag2                      16227      // 1 Bit, Bit 3
+#define LOG_Weihnachtstag2                      16242      // 1 Bit, Bit 3
 #define     LOG_Weihnachtstag2Mask 0x08
 #define     LOG_Weihnachtstag2Shift 3
-#define LOG_Silvester                           16227      // 1 Bit, Bit 2
+#define LOG_Silvester                           16242      // 1 Bit, Bit 2
 #define     LOG_SilvesterMask 0x04
 #define     LOG_SilvesterShift 2
-#define LOG_Nationalfeiertag                    16227      // 1 Bit, Bit 1
+#define LOG_Nationalfeiertag                    16242      // 1 Bit, Bit 1
 #define     LOG_NationalfeiertagMask 0x02
 #define     LOG_NationalfeiertagShift 1
-#define LOG_MariaEmpfaengnis                    16227      // 1 Bit, Bit 0
+#define LOG_MariaEmpfaengnis                    16242      // 1 Bit, Bit 0
 #define     LOG_MariaEmpfaengnisMask 0x01
 #define     LOG_MariaEmpfaengnisShift 0
-#define LOG_NationalfeiertagSchweiz             16228      // 1 Bit, Bit 7
+#define LOG_NationalfeiertagSchweiz             16243      // 1 Bit, Bit 7
 #define     LOG_NationalfeiertagSchweizMask 0x80
 #define     LOG_NationalfeiertagSchweizShift 7
-#define LOG_Totensonntag                        16228      // 1 Bit, Bit 6
+#define LOG_Totensonntag                        16243      // 1 Bit, Bit 6
 #define     LOG_TotensonntagMask 0x40
 #define     LOG_TotensonntagShift 6
-#define LOG_Weltkindertag                       16228      // 1 Bit, Bit 5
+#define LOG_Weltkindertag                       16243      // 1 Bit, Bit 5
 #define     LOG_WeltkindertagMask 0x20
 #define     LOG_WeltkindertagShift 5
-#define LOG_UserFormula1                        16229      // char*, 99 Byte
+#define LOG_UserFormula1                        16244      // char*, 99 Byte
 #define     LOG_UserFormula1Length 99
-#define LOG_UserFormula1Active                  16328      // 1 Bit, Bit 7
+#define LOG_UserFormula1Active                  16343      // 1 Bit, Bit 7
 #define     LOG_UserFormula1ActiveMask 0x80
 #define     LOG_UserFormula1ActiveShift 7
-#define LOG_UserFormula2                        16329      // char*, 99 Byte
+#define LOG_UserFormula2                        16344      // char*, 99 Byte
 #define     LOG_UserFormula2Length 99
-#define LOG_UserFormula2Active                  16428      // 1 Bit, Bit 7
+#define LOG_UserFormula2Active                  16443      // 1 Bit, Bit 7
 #define     LOG_UserFormula2ActiveMask 0x80
 #define     LOG_UserFormula2ActiveShift 7
-#define LOG_UserFormula3                        16429      // char*, 99 Byte
+#define LOG_UserFormula3                        16444      // char*, 99 Byte
 #define     LOG_UserFormula3Length 99
-#define LOG_UserFormula3Active                  16528      // 1 Bit, Bit 7
+#define LOG_UserFormula3Active                  16543      // 1 Bit, Bit 7
 #define     LOG_UserFormula3ActiveMask 0x80
 #define     LOG_UserFormula3ActiveShift 7
-#define LOG_UserFormula4                        16529      // char*, 99 Byte
+#define LOG_UserFormula4                        16544      // char*, 99 Byte
 #define     LOG_UserFormula4Length 99
-#define LOG_UserFormula4Active                  16628      // 1 Bit, Bit 7
+#define LOG_UserFormula4Active                  16643      // 1 Bit, Bit 7
 #define     LOG_UserFormula4ActiveMask 0x80
 #define     LOG_UserFormula4ActiveShift 7
-#define LOG_UserFormula5                        16629      // char*, 99 Byte
+#define LOG_UserFormula5                        16644      // char*, 99 Byte
 #define     LOG_UserFormula5Length 99
-#define LOG_UserFormula5Active                  16728      // 1 Bit, Bit 7
+#define LOG_UserFormula5Active                  16743      // 1 Bit, Bit 7
 #define     LOG_UserFormula5ActiveMask 0x80
 #define     LOG_UserFormula5ActiveShift 7
-#define LOG_UserFormula6                        16729      // char*, 99 Byte
+#define LOG_UserFormula6                        16744      // char*, 99 Byte
 #define     LOG_UserFormula6Length 99
-#define LOG_UserFormula6Active                  16828      // 1 Bit, Bit 7
+#define LOG_UserFormula6Active                  16843      // 1 Bit, Bit 7
 #define     LOG_UserFormula6ActiveMask 0x80
 #define     LOG_UserFormula6ActiveShift 7
-#define LOG_UserFormula7                        16829      // char*, 99 Byte
+#define LOG_UserFormula7                        16844      // char*, 99 Byte
 #define     LOG_UserFormula7Length 99
-#define LOG_UserFormula7Active                  16928      // 1 Bit, Bit 7
+#define LOG_UserFormula7Active                  16943      // 1 Bit, Bit 7
 #define     LOG_UserFormula7ActiveMask 0x80
 #define     LOG_UserFormula7ActiveShift 7
-#define LOG_UserFormula8                        16929      // char*, 99 Byte
+#define LOG_UserFormula8                        16944      // char*, 99 Byte
 #define     LOG_UserFormula8Length 99
-#define LOG_UserFormula8Active                  17028      // 1 Bit, Bit 7
+#define LOG_UserFormula8Active                  17043      // 1 Bit, Bit 7
 #define     LOG_UserFormula8ActiveMask 0x80
 #define     LOG_UserFormula8ActiveShift 7
-#define LOG_UserFormula9                        17029      // char*, 99 Byte
+#define LOG_UserFormula9                        17044      // char*, 99 Byte
 #define     LOG_UserFormula9Length 99
-#define LOG_UserFormula9Active                  17128      // 1 Bit, Bit 7
+#define LOG_UserFormula9Active                  17143      // 1 Bit, Bit 7
 #define     LOG_UserFormula9ActiveMask 0x80
 #define     LOG_UserFormula9ActiveShift 7
-#define LOG_UserFormula10                       17129      // char*, 99 Byte
+#define LOG_UserFormula10                       17144      // char*, 99 Byte
 #define     LOG_UserFormula10Length 99
-#define LOG_UserFormula10Active                 17228      // 1 Bit, Bit 7
+#define LOG_UserFormula10Active                 17243      // 1 Bit, Bit 7
 #define     LOG_UserFormula10ActiveMask 0x80
 #define     LOG_UserFormula10ActiveShift 7
-#define LOG_UserFormula11                       17229      // char*, 99 Byte
+#define LOG_UserFormula11                       17244      // char*, 99 Byte
 #define     LOG_UserFormula11Length 99
-#define LOG_UserFormula11Active                 17328      // 1 Bit, Bit 7
+#define LOG_UserFormula11Active                 17343      // 1 Bit, Bit 7
 #define     LOG_UserFormula11ActiveMask 0x80
 #define     LOG_UserFormula11ActiveShift 7
-#define LOG_UserFormula12                       17329      // char*, 99 Byte
+#define LOG_UserFormula12                       17344      // char*, 99 Byte
 #define     LOG_UserFormula12Length 99
-#define LOG_UserFormula12Active                 17428      // 1 Bit, Bit 7
+#define LOG_UserFormula12Active                 17443      // 1 Bit, Bit 7
 #define     LOG_UserFormula12ActiveMask 0x80
 #define     LOG_UserFormula12ActiveShift 7
-#define LOG_UserFormula13                       17429      // char*, 99 Byte
+#define LOG_UserFormula13                       17444      // char*, 99 Byte
 #define     LOG_UserFormula13Length 99
-#define LOG_UserFormula13Active                 17528      // 1 Bit, Bit 7
+#define LOG_UserFormula13Active                 17543      // 1 Bit, Bit 7
 #define     LOG_UserFormula13ActiveMask 0x80
 #define     LOG_UserFormula13ActiveShift 7
-#define LOG_UserFormula14                       17529      // char*, 99 Byte
+#define LOG_UserFormula14                       17544      // char*, 99 Byte
 #define     LOG_UserFormula14Length 99
-#define LOG_UserFormula14Active                 17628      // 1 Bit, Bit 7
+#define LOG_UserFormula14Active                 17643      // 1 Bit, Bit 7
 #define     LOG_UserFormula14ActiveMask 0x80
 #define     LOG_UserFormula14ActiveShift 7
-#define LOG_UserFormula15                       17629      // char*, 99 Byte
+#define LOG_UserFormula15                       17644      // char*, 99 Byte
 #define     LOG_UserFormula15Length 99
-#define LOG_UserFormula15Active                 17728      // 1 Bit, Bit 7
+#define LOG_UserFormula15Active                 17743      // 1 Bit, Bit 7
 #define     LOG_UserFormula15ActiveMask 0x80
 #define     LOG_UserFormula15ActiveShift 7
-#define LOG_UserFormula16                       17729      // char*, 99 Byte
+#define LOG_UserFormula16                       17744      // char*, 99 Byte
 #define     LOG_UserFormula16Length 99
-#define LOG_UserFormula16Active                 17828      // 1 Bit, Bit 7
+#define LOG_UserFormula16Active                 17843      // 1 Bit, Bit 7
 #define     LOG_UserFormula16ActiveMask 0x80
 #define     LOG_UserFormula16ActiveShift 7
-#define LOG_UserFormula17                       17829      // char*, 99 Byte
+#define LOG_UserFormula17                       17844      // char*, 99 Byte
 #define     LOG_UserFormula17Length 99
-#define LOG_UserFormula17Active                 17928      // 1 Bit, Bit 7
+#define LOG_UserFormula17Active                 17943      // 1 Bit, Bit 7
 #define     LOG_UserFormula17ActiveMask 0x80
 #define     LOG_UserFormula17ActiveShift 7
-#define LOG_UserFormula18                       17929      // char*, 99 Byte
+#define LOG_UserFormula18                       17944      // char*, 99 Byte
 #define     LOG_UserFormula18Length 99
-#define LOG_UserFormula18Active                 18028      // 1 Bit, Bit 7
+#define LOG_UserFormula18Active                 18043      // 1 Bit, Bit 7
 #define     LOG_UserFormula18ActiveMask 0x80
 #define     LOG_UserFormula18ActiveShift 7
-#define LOG_UserFormula19                       18029      // char*, 99 Byte
+#define LOG_UserFormula19                       18044      // char*, 99 Byte
 #define     LOG_UserFormula19Length 99
-#define LOG_UserFormula19Active                 18128      // 1 Bit, Bit 7
+#define LOG_UserFormula19Active                 18143      // 1 Bit, Bit 7
 #define     LOG_UserFormula19ActiveMask 0x80
 #define     LOG_UserFormula19ActiveShift 7
-#define LOG_UserFormula20                       18129      // char*, 99 Byte
+#define LOG_UserFormula20                       18144      // char*, 99 Byte
 #define     LOG_UserFormula20Length 99
-#define LOG_UserFormula20Active                 18228      // 1 Bit, Bit 7
+#define LOG_UserFormula20Active                 18243      // 1 Bit, Bit 7
 #define     LOG_UserFormula20ActiveMask 0x80
 #define     LOG_UserFormula20ActiveShift 7
-#define LOG_UserFormula21                       18229      // char*, 99 Byte
+#define LOG_UserFormula21                       18244      // char*, 99 Byte
 #define     LOG_UserFormula21Length 99
-#define LOG_UserFormula21Active                 18328      // 1 Bit, Bit 7
+#define LOG_UserFormula21Active                 18343      // 1 Bit, Bit 7
 #define     LOG_UserFormula21ActiveMask 0x80
 #define     LOG_UserFormula21ActiveShift 7
-#define LOG_UserFormula22                       18329      // char*, 99 Byte
+#define LOG_UserFormula22                       18344      // char*, 99 Byte
 #define     LOG_UserFormula22Length 99
-#define LOG_UserFormula22Active                 18428      // 1 Bit, Bit 7
+#define LOG_UserFormula22Active                 18443      // 1 Bit, Bit 7
 #define     LOG_UserFormula22ActiveMask 0x80
 #define     LOG_UserFormula22ActiveShift 7
-#define LOG_UserFormula23                       18429      // char*, 99 Byte
+#define LOG_UserFormula23                       18444      // char*, 99 Byte
 #define     LOG_UserFormula23Length 99
-#define LOG_UserFormula23Active                 18528      // 1 Bit, Bit 7
+#define LOG_UserFormula23Active                 18543      // 1 Bit, Bit 7
 #define     LOG_UserFormula23ActiveMask 0x80
 #define     LOG_UserFormula23ActiveShift 7
-#define LOG_UserFormula24                       18529      // char*, 99 Byte
+#define LOG_UserFormula24                       18544      // char*, 99 Byte
 #define     LOG_UserFormula24Length 99
-#define LOG_UserFormula24Active                 18628      // 1 Bit, Bit 7
+#define LOG_UserFormula24Active                 18643      // 1 Bit, Bit 7
 #define     LOG_UserFormula24ActiveMask 0x80
 #define     LOG_UserFormula24ActiveShift 7
-#define LOG_UserFormula25                       18629      // char*, 99 Byte
+#define LOG_UserFormula25                       18644      // char*, 99 Byte
 #define     LOG_UserFormula25Length 99
-#define LOG_UserFormula25Active                 18728      // 1 Bit, Bit 7
+#define LOG_UserFormula25Active                 18743      // 1 Bit, Bit 7
 #define     LOG_UserFormula25ActiveMask 0x80
 #define     LOG_UserFormula25ActiveShift 7
-#define LOG_UserFormula26                       18729      // char*, 99 Byte
+#define LOG_UserFormula26                       18744      // char*, 99 Byte
 #define     LOG_UserFormula26Length 99
-#define LOG_UserFormula26Active                 18828      // 1 Bit, Bit 7
+#define LOG_UserFormula26Active                 18843      // 1 Bit, Bit 7
 #define     LOG_UserFormula26ActiveMask 0x80
 #define     LOG_UserFormula26ActiveShift 7
-#define LOG_UserFormula27                       18829      // char*, 99 Byte
+#define LOG_UserFormula27                       18844      // char*, 99 Byte
 #define     LOG_UserFormula27Length 99
-#define LOG_UserFormula27Active                 18928      // 1 Bit, Bit 7
+#define LOG_UserFormula27Active                 18943      // 1 Bit, Bit 7
 #define     LOG_UserFormula27ActiveMask 0x80
 #define     LOG_UserFormula27ActiveShift 7
-#define LOG_UserFormula28                       18929      // char*, 99 Byte
+#define LOG_UserFormula28                       18944      // char*, 99 Byte
 #define     LOG_UserFormula28Length 99
-#define LOG_UserFormula28Active                 19028      // 1 Bit, Bit 7
+#define LOG_UserFormula28Active                 19043      // 1 Bit, Bit 7
 #define     LOG_UserFormula28ActiveMask 0x80
 #define     LOG_UserFormula28ActiveShift 7
-#define LOG_UserFormula29                       19029      // char*, 99 Byte
+#define LOG_UserFormula29                       19044      // char*, 99 Byte
 #define     LOG_UserFormula29Length 99
-#define LOG_UserFormula29Active                 19128      // 1 Bit, Bit 7
+#define LOG_UserFormula29Active                 19143      // 1 Bit, Bit 7
 #define     LOG_UserFormula29ActiveMask 0x80
 #define     LOG_UserFormula29ActiveShift 7
-#define LOG_UserFormula30                       19129      // char*, 99 Byte
+#define LOG_UserFormula30                       19144      // char*, 99 Byte
 #define     LOG_UserFormula30Length 99
-#define LOG_UserFormula30Active                 19228      // 1 Bit, Bit 7
+#define LOG_UserFormula30Active                 19243      // 1 Bit, Bit 7
 #define     LOG_UserFormula30ActiveMask 0x80
 #define     LOG_UserFormula30ActiveShift 7
 
@@ -5130,7 +5175,7 @@
 #define LOG_ChannelCount 50
 
 // Parameter per channel
-#define LOG_ParamBlockOffset 19229
+#define LOG_ParamBlockOffset 19244
 #define LOG_ParamBlockSize 89
 #define LOG_ParamCalcIndex(index) (index + LOG_ParamBlockOffset + _channelIndex * LOG_ParamBlockSize)
 
@@ -7038,7 +7083,7 @@
 #define FCB_ChannelCount 15
 
 // Parameter per channel
-#define FCB_ParamBlockOffset 23679
+#define FCB_ParamBlockOffset 23694
 #define FCB_ParamBlockSize 81
 #define FCB_ParamCalcIndex(index) (index + FCB_ParamBlockOffset + _channelIndex * FCB_ParamBlockSize)
 
