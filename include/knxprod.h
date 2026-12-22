@@ -24,11 +24,11 @@
 #define MAIN_FirmwareName "Netzwerk Dienste (Beta)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 47
-#define MAIN_ApplicationVersion 23
+#define MAIN_ApplicationVersion 32
 #define MAIN_FirmwareRevision 0
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 24909
-#define MAIN_MaxKoNumber 1779
+#define MAIN_ParameterSize 25421
+#define MAIN_MaxKoNumber 1814
 #define MAIN_OrderNumber "OpenKNX-SR-NET"
 #define BASE_ModuleVersion 25
 #define NET_ModuleVersion 8
@@ -37,9 +37,10 @@
 #define SPV_ModuleVersion 5
 #define WIP_ModuleVersion 2
 #define ROB_ModuleVersion 1
-#define SON_ModuleVersion 9
-#define SONSRC_ModuleVersion 9
-#define SONNOT_ModuleVersion 9
+#define SON_ModuleVersion 12
+#define SONSRC_ModuleVersion 12
+#define SONNOT_ModuleVersion 12
+#define SONSEQ_ModuleVersion 12
 #define LOG_ModuleVersion 69
 #define FCB_ModuleVersion 11
 // Parameter with single occurrence
@@ -4426,7 +4427,6 @@
 #define SON_CHHideJoinChannel                    7      // 1 Bit, Bit 0
 #define     SON_CHHideJoinChannelMask 0x01
 #define     SON_CHHideJoinChannelShift 0
-#define SON_CHStandardNotification               8      // uint8_t
 #define SON_CHHideSource                         9      // 1 Bit, Bit 7
 #define     SON_CHHideSourceMask 0x80
 #define     SON_CHHideSourceShift 7
@@ -4436,6 +4436,9 @@
 #define SON_CHHideShuffleRepeat                  9      // 1 Bit, Bit 5
 #define     SON_CHHideShuffleRepeatMask 0x20
 #define     SON_CHHideShuffleRepeatShift 5
+#define SON_CHHideNotificationNumber             9      // 1 Bit, Bit 4
+#define     SON_CHHideNotificationNumberMask 0x10
+#define     SON_CHHideNotificationNumberShift 4
 
 // Verwendung
 #define ParamSON_CHSonosChannelUsage                 (PT_SONSonosChannelUsage)((knx.paramByte(SON_ParamCalcIndex(SON_CHSonosChannelUsage)) & SON_CHSonosChannelUsageMask) >> SON_CHSonosChannelUsageShift)
@@ -4463,14 +4466,14 @@
 #define ParamSON_CHHideGroupMute                     ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideGroupMute)) & SON_CHHideGroupMuteMask))
 // Objekt „Kanal Nr beitreten“ anzeigen
 #define ParamSON_CHHideJoinChannel                   ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideJoinChannel)) & SON_CHHideJoinChannelMask))
-// Standard Benachrichtung Nr
-#define ParamSON_CHStandardNotification              (knx.paramByte(SON_ParamCalcIndex(SON_CHStandardNotification)))
 // Objekte „Tonquelle“ anzeigen
 #define ParamSON_CHHideSource                        ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideSource)) & SON_CHHideSourceMask))
 // Objekte „Titel, Künstler, Album“ anzeigen
 #define ParamSON_CHHideTrackInfo                     ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideTrackInfo)) & SON_CHHideTrackInfoMask))
 // Objekte „Zufallswiedergabe, Wiederholen“ anzeigen
 #define ParamSON_CHHideShuffleRepeat                 ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideShuffleRepeat)) & SON_CHHideShuffleRepeatMask))
+// Objekt „Benachrichtigung Nr“ anzeigen
+#define ParamSON_CHHideNotificationNumber            ((bool)(knx.paramByte(SON_ParamCalcIndex(SON_CHHideNotificationNumber)) & SON_CHHideNotificationNumberMask))
 
 // deprecated
 #define SON_KoOffset 1300
@@ -4501,7 +4504,6 @@
 #define SON_KoCHJoinChannelNumber 15
 #define SON_KoCHSourceNumber 16
 #define SON_KoCHSourceState 17
-#define SON_KoCHNotificationStart 18
 #define SON_KoCHNotificationNumber 19
 #define SON_KoCHChannelEnabled 21
 #define SON_KoCHOnline 22
@@ -4551,8 +4553,6 @@
 #define KoSON_CHSourceNumber                      (knx.getGroupObject(SON_KoCalcNumber(SON_KoCHSourceNumber)))
 // %C% Tonquelle Status
 #define KoSON_CHSourceState                       (knx.getGroupObject(SON_KoCalcNumber(SON_KoCHSourceState)))
-// %C% Standard Benachrichtigung starten
-#define KoSON_CHNotificationStart                 (knx.getGroupObject(SON_KoCalcNumber(SON_KoCHNotificationStart)))
 // %C% Benachrichtigung Nr. starten
 #define KoSON_CHNotificationNumber                (knx.getGroupObject(SON_KoCalcNumber(SON_KoCHNotificationNumber)))
 // %C% Kanal aktivieren
@@ -4617,10 +4617,15 @@
 // Suspendiert
 #define ParamSONSRC_CHSuspended                         ((bool)(knx.paramByte(SONSRC_ParamCalcIndex(SONSRC_CHSuspended)) & SONSRC_CHSuspendedMask))
 
+#define SONNOT_NotificationCount                   14717      // uint8_t
+
+// Verfügbare Benachrichtigungen
+#define ParamSONNOT_NotificationCount                   (knx.paramByte(SONNOT_NotificationCount))
+
 #define SONNOT_ChannelCount 10
 
 // Parameter per channel
-#define SONNOT_ParamBlockOffset 14717
+#define SONNOT_ParamBlockOffset 14718
 #define SONNOT_ParamBlockSize 152
 #define SONNOT_ParamCalcIndex(index) (index + SONNOT_ParamBlockOffset + _channelIndex * SONNOT_ParamBlockSize)
 
@@ -4640,9 +4645,6 @@
 #define SONNOT_NotificationVolume                  151      // 7 Bits, Bit 6-0
 #define     SONNOT_NotificationVolumeMask 0x7F
 #define     SONNOT_NotificationVolumeShift 0
-#define SONNOT_NotificationActive                  151      // 1 Bit, Bit 7
-#define     SONNOT_NotificationActiveMask 0x80
-#define     SONNOT_NotificationActiveShift 7
 
 // Suspendiert
 #define ParamSONNOT_NotificationSuspended               ((bool)(knx.paramByte(SONNOT_ParamCalcIndex(SONNOT_NotificationSuspended)) & SONNOT_NotificationSuspendedMask))
@@ -4658,275 +4660,1160 @@
 #define ParamSONNOT_NotificationFileStr                 (knx.paramString(SONNOT_ParamCalcIndex(SONNOT_NotificationFile), SONNOT_NotificationFileLength))
 // Lautstärke
 #define ParamSONNOT_NotificationVolume                  (knx.paramByte(SONNOT_ParamCalcIndex(SONNOT_NotificationVolume)) & SONNOT_NotificationVolumeMask)
-// Kanalaktivität
-#define ParamSONNOT_NotificationActive                  ((bool)(knx.paramByte(SONNOT_ParamCalcIndex(SONNOT_NotificationActive)) & SONNOT_NotificationActiveMask))
 
-#define LOG_VisibleChannels                     16237      // uint8_t
-#define LOG_VacationKo                          16238      // 1 Bit, Bit 7
+#define SONSEQ_SequenceCount                       16238      // uint8_t
+
+// Verfügbare Abläufe
+#define ParamSONSEQ_SequenceCount                       (knx.paramByte(SONSEQ_SequenceCount))
+
+#define SONSEQ_ChannelCount 15
+
+// Parameter per channel
+#define SONSEQ_ParamBlockOffset 16239
+#define SONSEQ_ParamBlockSize 34
+#define SONSEQ_ParamCalcIndex(index) (index + SONSEQ_ParamBlockOffset + _channelIndex * SONSEQ_ParamBlockSize)
+
+#define SONSEQ_SeqSuspended                         0      // 1 Bit, Bit 7
+#define     SONSEQ_SeqSuspendedMask 0x80
+#define     SONSEQ_SeqSuspendedShift 7
+#define SONSEQ_SeqStartOn                           0      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStartOnMask 0x40
+#define     SONSEQ_SeqStartOnShift 6
+#define SONSEQ_SeqStartOff                          0      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStartOffMask 0x20
+#define     SONSEQ_SeqStartOffShift 5
+#define SONSEQ_SeqRepeatFilter                      0      // 2 Bits, Bit 4-3
+#define     SONSEQ_SeqRepeatFilterMask 0x18
+#define     SONSEQ_SeqRepeatFilterShift 3
+#define SONSEQ_SeqStepCount                         1      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStepCountMask 0xF0
+#define     SONSEQ_SeqStepCountShift 4
+#define SONSEQ_SeqStep1Action                       2      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep1ActionMask 0xF0
+#define     SONSEQ_SeqStep1ActionShift 4
+#define SONSEQ_SeqStep1Sound                        3      // uint8_t
+#define SONSEQ_SeqStep1Volume                       3      // uint8_t
+#define SONSEQ_SeqStep1Source                       3      // uint8_t
+#define SONSEQ_SeqStep1Room                         3      // uint8_t
+#define SONSEQ_SeqStep1WaitBase                     4      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep1WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep1WaitBaseShift 6
+#define SONSEQ_SeqStep1WaitTime                     4      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep1WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep1WaitTimeShift 0
+#define SONSEQ_SeqStep1Room1                        4      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep1Room1Mask 0x80
+#define     SONSEQ_SeqStep1Room1Shift 7
+#define SONSEQ_SeqStep1Room2                        4      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep1Room2Mask 0x40
+#define     SONSEQ_SeqStep1Room2Shift 6
+#define SONSEQ_SeqStep1Room3                        4      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep1Room3Mask 0x20
+#define     SONSEQ_SeqStep1Room3Shift 5
+#define SONSEQ_SeqStep1Room4                        4      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep1Room4Mask 0x10
+#define     SONSEQ_SeqStep1Room4Shift 4
+#define SONSEQ_SeqStep1Room5                        4      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep1Room5Mask 0x08
+#define     SONSEQ_SeqStep1Room5Shift 3
+#define SONSEQ_SeqStep1Room6                        4      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep1Room6Mask 0x04
+#define     SONSEQ_SeqStep1Room6Shift 2
+#define SONSEQ_SeqStep1Room7                        4      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep1Room7Mask 0x02
+#define     SONSEQ_SeqStep1Room7Shift 1
+#define SONSEQ_SeqStep1Room8                        4      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep1Room8Mask 0x01
+#define     SONSEQ_SeqStep1Room8Shift 0
+#define SONSEQ_SeqStep1Room9                        5      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep1Room9Mask 0x80
+#define     SONSEQ_SeqStep1Room9Shift 7
+#define SONSEQ_SeqStep1Room10                       5      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep1Room10Mask 0x40
+#define     SONSEQ_SeqStep1Room10Shift 6
+#define SONSEQ_SeqStep1Room11                       5      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep1Room11Mask 0x20
+#define     SONSEQ_SeqStep1Room11Shift 5
+#define SONSEQ_SeqStep1Room12                       5      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep1Room12Mask 0x10
+#define     SONSEQ_SeqStep1Room12Shift 4
+#define SONSEQ_SeqStep1Room13                       5      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep1Room13Mask 0x08
+#define     SONSEQ_SeqStep1Room13Shift 3
+#define SONSEQ_SeqStep1Room14                       5      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep1Room14Mask 0x04
+#define     SONSEQ_SeqStep1Room14Shift 2
+#define SONSEQ_SeqStep1Room15                       5      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep1Room15Mask 0x02
+#define     SONSEQ_SeqStep1Room15Shift 1
+#define SONSEQ_SeqStep2Action                       6      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep2ActionMask 0xF0
+#define     SONSEQ_SeqStep2ActionShift 4
+#define SONSEQ_SeqStep2Sound                        7      // uint8_t
+#define SONSEQ_SeqStep2Volume                       7      // uint8_t
+#define SONSEQ_SeqStep2Source                       7      // uint8_t
+#define SONSEQ_SeqStep2Room                         7      // uint8_t
+#define SONSEQ_SeqStep2WaitBase                     8      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep2WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep2WaitBaseShift 6
+#define SONSEQ_SeqStep2WaitTime                     8      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep2WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep2WaitTimeShift 0
+#define SONSEQ_SeqStep2Room1                        8      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep2Room1Mask 0x80
+#define     SONSEQ_SeqStep2Room1Shift 7
+#define SONSEQ_SeqStep2Room2                        8      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep2Room2Mask 0x40
+#define     SONSEQ_SeqStep2Room2Shift 6
+#define SONSEQ_SeqStep2Room3                        8      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep2Room3Mask 0x20
+#define     SONSEQ_SeqStep2Room3Shift 5
+#define SONSEQ_SeqStep2Room4                        8      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep2Room4Mask 0x10
+#define     SONSEQ_SeqStep2Room4Shift 4
+#define SONSEQ_SeqStep2Room5                        8      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep2Room5Mask 0x08
+#define     SONSEQ_SeqStep2Room5Shift 3
+#define SONSEQ_SeqStep2Room6                        8      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep2Room6Mask 0x04
+#define     SONSEQ_SeqStep2Room6Shift 2
+#define SONSEQ_SeqStep2Room7                        8      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep2Room7Mask 0x02
+#define     SONSEQ_SeqStep2Room7Shift 1
+#define SONSEQ_SeqStep2Room8                        8      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep2Room8Mask 0x01
+#define     SONSEQ_SeqStep2Room8Shift 0
+#define SONSEQ_SeqStep2Room9                        9      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep2Room9Mask 0x80
+#define     SONSEQ_SeqStep2Room9Shift 7
+#define SONSEQ_SeqStep2Room10                       9      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep2Room10Mask 0x40
+#define     SONSEQ_SeqStep2Room10Shift 6
+#define SONSEQ_SeqStep2Room11                       9      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep2Room11Mask 0x20
+#define     SONSEQ_SeqStep2Room11Shift 5
+#define SONSEQ_SeqStep2Room12                       9      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep2Room12Mask 0x10
+#define     SONSEQ_SeqStep2Room12Shift 4
+#define SONSEQ_SeqStep2Room13                       9      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep2Room13Mask 0x08
+#define     SONSEQ_SeqStep2Room13Shift 3
+#define SONSEQ_SeqStep2Room14                       9      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep2Room14Mask 0x04
+#define     SONSEQ_SeqStep2Room14Shift 2
+#define SONSEQ_SeqStep2Room15                       9      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep2Room15Mask 0x02
+#define     SONSEQ_SeqStep2Room15Shift 1
+#define SONSEQ_SeqStep3Action                      10      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep3ActionMask 0xF0
+#define     SONSEQ_SeqStep3ActionShift 4
+#define SONSEQ_SeqStep3Sound                       11      // uint8_t
+#define SONSEQ_SeqStep3Volume                      11      // uint8_t
+#define SONSEQ_SeqStep3Source                      11      // uint8_t
+#define SONSEQ_SeqStep3Room                        11      // uint8_t
+#define SONSEQ_SeqStep3WaitBase                    12      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep3WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep3WaitBaseShift 6
+#define SONSEQ_SeqStep3WaitTime                    12      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep3WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep3WaitTimeShift 0
+#define SONSEQ_SeqStep3Room1                       12      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep3Room1Mask 0x80
+#define     SONSEQ_SeqStep3Room1Shift 7
+#define SONSEQ_SeqStep3Room2                       12      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep3Room2Mask 0x40
+#define     SONSEQ_SeqStep3Room2Shift 6
+#define SONSEQ_SeqStep3Room3                       12      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep3Room3Mask 0x20
+#define     SONSEQ_SeqStep3Room3Shift 5
+#define SONSEQ_SeqStep3Room4                       12      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep3Room4Mask 0x10
+#define     SONSEQ_SeqStep3Room4Shift 4
+#define SONSEQ_SeqStep3Room5                       12      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep3Room5Mask 0x08
+#define     SONSEQ_SeqStep3Room5Shift 3
+#define SONSEQ_SeqStep3Room6                       12      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep3Room6Mask 0x04
+#define     SONSEQ_SeqStep3Room6Shift 2
+#define SONSEQ_SeqStep3Room7                       12      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep3Room7Mask 0x02
+#define     SONSEQ_SeqStep3Room7Shift 1
+#define SONSEQ_SeqStep3Room8                       12      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep3Room8Mask 0x01
+#define     SONSEQ_SeqStep3Room8Shift 0
+#define SONSEQ_SeqStep3Room9                       13      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep3Room9Mask 0x80
+#define     SONSEQ_SeqStep3Room9Shift 7
+#define SONSEQ_SeqStep3Room10                      13      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep3Room10Mask 0x40
+#define     SONSEQ_SeqStep3Room10Shift 6
+#define SONSEQ_SeqStep3Room11                      13      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep3Room11Mask 0x20
+#define     SONSEQ_SeqStep3Room11Shift 5
+#define SONSEQ_SeqStep3Room12                      13      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep3Room12Mask 0x10
+#define     SONSEQ_SeqStep3Room12Shift 4
+#define SONSEQ_SeqStep3Room13                      13      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep3Room13Mask 0x08
+#define     SONSEQ_SeqStep3Room13Shift 3
+#define SONSEQ_SeqStep3Room14                      13      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep3Room14Mask 0x04
+#define     SONSEQ_SeqStep3Room14Shift 2
+#define SONSEQ_SeqStep3Room15                      13      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep3Room15Mask 0x02
+#define     SONSEQ_SeqStep3Room15Shift 1
+#define SONSEQ_SeqStep4Action                      14      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep4ActionMask 0xF0
+#define     SONSEQ_SeqStep4ActionShift 4
+#define SONSEQ_SeqStep4Sound                       15      // uint8_t
+#define SONSEQ_SeqStep4Volume                      15      // uint8_t
+#define SONSEQ_SeqStep4Source                      15      // uint8_t
+#define SONSEQ_SeqStep4Room                        15      // uint8_t
+#define SONSEQ_SeqStep4WaitBase                    16      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep4WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep4WaitBaseShift 6
+#define SONSEQ_SeqStep4WaitTime                    16      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep4WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep4WaitTimeShift 0
+#define SONSEQ_SeqStep4Room1                       16      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep4Room1Mask 0x80
+#define     SONSEQ_SeqStep4Room1Shift 7
+#define SONSEQ_SeqStep4Room2                       16      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep4Room2Mask 0x40
+#define     SONSEQ_SeqStep4Room2Shift 6
+#define SONSEQ_SeqStep4Room3                       16      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep4Room3Mask 0x20
+#define     SONSEQ_SeqStep4Room3Shift 5
+#define SONSEQ_SeqStep4Room4                       16      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep4Room4Mask 0x10
+#define     SONSEQ_SeqStep4Room4Shift 4
+#define SONSEQ_SeqStep4Room5                       16      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep4Room5Mask 0x08
+#define     SONSEQ_SeqStep4Room5Shift 3
+#define SONSEQ_SeqStep4Room6                       16      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep4Room6Mask 0x04
+#define     SONSEQ_SeqStep4Room6Shift 2
+#define SONSEQ_SeqStep4Room7                       16      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep4Room7Mask 0x02
+#define     SONSEQ_SeqStep4Room7Shift 1
+#define SONSEQ_SeqStep4Room8                       16      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep4Room8Mask 0x01
+#define     SONSEQ_SeqStep4Room8Shift 0
+#define SONSEQ_SeqStep4Room9                       17      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep4Room9Mask 0x80
+#define     SONSEQ_SeqStep4Room9Shift 7
+#define SONSEQ_SeqStep4Room10                      17      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep4Room10Mask 0x40
+#define     SONSEQ_SeqStep4Room10Shift 6
+#define SONSEQ_SeqStep4Room11                      17      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep4Room11Mask 0x20
+#define     SONSEQ_SeqStep4Room11Shift 5
+#define SONSEQ_SeqStep4Room12                      17      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep4Room12Mask 0x10
+#define     SONSEQ_SeqStep4Room12Shift 4
+#define SONSEQ_SeqStep4Room13                      17      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep4Room13Mask 0x08
+#define     SONSEQ_SeqStep4Room13Shift 3
+#define SONSEQ_SeqStep4Room14                      17      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep4Room14Mask 0x04
+#define     SONSEQ_SeqStep4Room14Shift 2
+#define SONSEQ_SeqStep4Room15                      17      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep4Room15Mask 0x02
+#define     SONSEQ_SeqStep4Room15Shift 1
+#define SONSEQ_SeqStep5Action                      18      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep5ActionMask 0xF0
+#define     SONSEQ_SeqStep5ActionShift 4
+#define SONSEQ_SeqStep5Sound                       19      // uint8_t
+#define SONSEQ_SeqStep5Volume                      19      // uint8_t
+#define SONSEQ_SeqStep5Source                      19      // uint8_t
+#define SONSEQ_SeqStep5Room                        19      // uint8_t
+#define SONSEQ_SeqStep5WaitBase                    20      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep5WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep5WaitBaseShift 6
+#define SONSEQ_SeqStep5WaitTime                    20      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep5WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep5WaitTimeShift 0
+#define SONSEQ_SeqStep5Room1                       20      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep5Room1Mask 0x80
+#define     SONSEQ_SeqStep5Room1Shift 7
+#define SONSEQ_SeqStep5Room2                       20      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep5Room2Mask 0x40
+#define     SONSEQ_SeqStep5Room2Shift 6
+#define SONSEQ_SeqStep5Room3                       20      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep5Room3Mask 0x20
+#define     SONSEQ_SeqStep5Room3Shift 5
+#define SONSEQ_SeqStep5Room4                       20      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep5Room4Mask 0x10
+#define     SONSEQ_SeqStep5Room4Shift 4
+#define SONSEQ_SeqStep5Room5                       20      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep5Room5Mask 0x08
+#define     SONSEQ_SeqStep5Room5Shift 3
+#define SONSEQ_SeqStep5Room6                       20      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep5Room6Mask 0x04
+#define     SONSEQ_SeqStep5Room6Shift 2
+#define SONSEQ_SeqStep5Room7                       20      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep5Room7Mask 0x02
+#define     SONSEQ_SeqStep5Room7Shift 1
+#define SONSEQ_SeqStep5Room8                       20      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep5Room8Mask 0x01
+#define     SONSEQ_SeqStep5Room8Shift 0
+#define SONSEQ_SeqStep5Room9                       21      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep5Room9Mask 0x80
+#define     SONSEQ_SeqStep5Room9Shift 7
+#define SONSEQ_SeqStep5Room10                      21      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep5Room10Mask 0x40
+#define     SONSEQ_SeqStep5Room10Shift 6
+#define SONSEQ_SeqStep5Room11                      21      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep5Room11Mask 0x20
+#define     SONSEQ_SeqStep5Room11Shift 5
+#define SONSEQ_SeqStep5Room12                      21      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep5Room12Mask 0x10
+#define     SONSEQ_SeqStep5Room12Shift 4
+#define SONSEQ_SeqStep5Room13                      21      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep5Room13Mask 0x08
+#define     SONSEQ_SeqStep5Room13Shift 3
+#define SONSEQ_SeqStep5Room14                      21      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep5Room14Mask 0x04
+#define     SONSEQ_SeqStep5Room14Shift 2
+#define SONSEQ_SeqStep5Room15                      21      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep5Room15Mask 0x02
+#define     SONSEQ_SeqStep5Room15Shift 1
+#define SONSEQ_SeqStep6Action                      22      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep6ActionMask 0xF0
+#define     SONSEQ_SeqStep6ActionShift 4
+#define SONSEQ_SeqStep6Sound                       23      // uint8_t
+#define SONSEQ_SeqStep6Volume                      23      // uint8_t
+#define SONSEQ_SeqStep6Source                      23      // uint8_t
+#define SONSEQ_SeqStep6Room                        23      // uint8_t
+#define SONSEQ_SeqStep6WaitBase                    24      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep6WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep6WaitBaseShift 6
+#define SONSEQ_SeqStep6WaitTime                    24      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep6WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep6WaitTimeShift 0
+#define SONSEQ_SeqStep6Room1                       24      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep6Room1Mask 0x80
+#define     SONSEQ_SeqStep6Room1Shift 7
+#define SONSEQ_SeqStep6Room2                       24      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep6Room2Mask 0x40
+#define     SONSEQ_SeqStep6Room2Shift 6
+#define SONSEQ_SeqStep6Room3                       24      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep6Room3Mask 0x20
+#define     SONSEQ_SeqStep6Room3Shift 5
+#define SONSEQ_SeqStep6Room4                       24      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep6Room4Mask 0x10
+#define     SONSEQ_SeqStep6Room4Shift 4
+#define SONSEQ_SeqStep6Room5                       24      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep6Room5Mask 0x08
+#define     SONSEQ_SeqStep6Room5Shift 3
+#define SONSEQ_SeqStep6Room6                       24      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep6Room6Mask 0x04
+#define     SONSEQ_SeqStep6Room6Shift 2
+#define SONSEQ_SeqStep6Room7                       24      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep6Room7Mask 0x02
+#define     SONSEQ_SeqStep6Room7Shift 1
+#define SONSEQ_SeqStep6Room8                       24      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep6Room8Mask 0x01
+#define     SONSEQ_SeqStep6Room8Shift 0
+#define SONSEQ_SeqStep6Room9                       25      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep6Room9Mask 0x80
+#define     SONSEQ_SeqStep6Room9Shift 7
+#define SONSEQ_SeqStep6Room10                      25      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep6Room10Mask 0x40
+#define     SONSEQ_SeqStep6Room10Shift 6
+#define SONSEQ_SeqStep6Room11                      25      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep6Room11Mask 0x20
+#define     SONSEQ_SeqStep6Room11Shift 5
+#define SONSEQ_SeqStep6Room12                      25      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep6Room12Mask 0x10
+#define     SONSEQ_SeqStep6Room12Shift 4
+#define SONSEQ_SeqStep6Room13                      25      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep6Room13Mask 0x08
+#define     SONSEQ_SeqStep6Room13Shift 3
+#define SONSEQ_SeqStep6Room14                      25      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep6Room14Mask 0x04
+#define     SONSEQ_SeqStep6Room14Shift 2
+#define SONSEQ_SeqStep6Room15                      25      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep6Room15Mask 0x02
+#define     SONSEQ_SeqStep6Room15Shift 1
+#define SONSEQ_SeqStep7Action                      26      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep7ActionMask 0xF0
+#define     SONSEQ_SeqStep7ActionShift 4
+#define SONSEQ_SeqStep7Sound                       27      // uint8_t
+#define SONSEQ_SeqStep7Volume                      27      // uint8_t
+#define SONSEQ_SeqStep7Source                      27      // uint8_t
+#define SONSEQ_SeqStep7Room                        27      // uint8_t
+#define SONSEQ_SeqStep7WaitBase                    28      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep7WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep7WaitBaseShift 6
+#define SONSEQ_SeqStep7WaitTime                    28      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep7WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep7WaitTimeShift 0
+#define SONSEQ_SeqStep7Room1                       28      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep7Room1Mask 0x80
+#define     SONSEQ_SeqStep7Room1Shift 7
+#define SONSEQ_SeqStep7Room2                       28      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep7Room2Mask 0x40
+#define     SONSEQ_SeqStep7Room2Shift 6
+#define SONSEQ_SeqStep7Room3                       28      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep7Room3Mask 0x20
+#define     SONSEQ_SeqStep7Room3Shift 5
+#define SONSEQ_SeqStep7Room4                       28      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep7Room4Mask 0x10
+#define     SONSEQ_SeqStep7Room4Shift 4
+#define SONSEQ_SeqStep7Room5                       28      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep7Room5Mask 0x08
+#define     SONSEQ_SeqStep7Room5Shift 3
+#define SONSEQ_SeqStep7Room6                       28      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep7Room6Mask 0x04
+#define     SONSEQ_SeqStep7Room6Shift 2
+#define SONSEQ_SeqStep7Room7                       28      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep7Room7Mask 0x02
+#define     SONSEQ_SeqStep7Room7Shift 1
+#define SONSEQ_SeqStep7Room8                       28      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep7Room8Mask 0x01
+#define     SONSEQ_SeqStep7Room8Shift 0
+#define SONSEQ_SeqStep7Room9                       29      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep7Room9Mask 0x80
+#define     SONSEQ_SeqStep7Room9Shift 7
+#define SONSEQ_SeqStep7Room10                      29      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep7Room10Mask 0x40
+#define     SONSEQ_SeqStep7Room10Shift 6
+#define SONSEQ_SeqStep7Room11                      29      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep7Room11Mask 0x20
+#define     SONSEQ_SeqStep7Room11Shift 5
+#define SONSEQ_SeqStep7Room12                      29      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep7Room12Mask 0x10
+#define     SONSEQ_SeqStep7Room12Shift 4
+#define SONSEQ_SeqStep7Room13                      29      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep7Room13Mask 0x08
+#define     SONSEQ_SeqStep7Room13Shift 3
+#define SONSEQ_SeqStep7Room14                      29      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep7Room14Mask 0x04
+#define     SONSEQ_SeqStep7Room14Shift 2
+#define SONSEQ_SeqStep7Room15                      29      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep7Room15Mask 0x02
+#define     SONSEQ_SeqStep7Room15Shift 1
+#define SONSEQ_SeqStep8Action                      30      // 4 Bits, Bit 7-4
+#define     SONSEQ_SeqStep8ActionMask 0xF0
+#define     SONSEQ_SeqStep8ActionShift 4
+#define SONSEQ_SeqStep8Sound                       31      // uint8_t
+#define SONSEQ_SeqStep8Volume                      31      // uint8_t
+#define SONSEQ_SeqStep8Source                      31      // uint8_t
+#define SONSEQ_SeqStep8Room                        31      // uint8_t
+#define SONSEQ_SeqStep8WaitBase                    32      // 2 Bits, Bit 7-6
+#define     SONSEQ_SeqStep8WaitBaseMask 0xC0
+#define     SONSEQ_SeqStep8WaitBaseShift 6
+#define SONSEQ_SeqStep8WaitTime                    32      // 14 Bits, Bit 13-0
+#define     SONSEQ_SeqStep8WaitTimeMask 0x3FFF
+#define     SONSEQ_SeqStep8WaitTimeShift 0
+#define SONSEQ_SeqStep8Room1                       32      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep8Room1Mask 0x80
+#define     SONSEQ_SeqStep8Room1Shift 7
+#define SONSEQ_SeqStep8Room2                       32      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep8Room2Mask 0x40
+#define     SONSEQ_SeqStep8Room2Shift 6
+#define SONSEQ_SeqStep8Room3                       32      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep8Room3Mask 0x20
+#define     SONSEQ_SeqStep8Room3Shift 5
+#define SONSEQ_SeqStep8Room4                       32      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep8Room4Mask 0x10
+#define     SONSEQ_SeqStep8Room4Shift 4
+#define SONSEQ_SeqStep8Room5                       32      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep8Room5Mask 0x08
+#define     SONSEQ_SeqStep8Room5Shift 3
+#define SONSEQ_SeqStep8Room6                       32      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep8Room6Mask 0x04
+#define     SONSEQ_SeqStep8Room6Shift 2
+#define SONSEQ_SeqStep8Room7                       32      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep8Room7Mask 0x02
+#define     SONSEQ_SeqStep8Room7Shift 1
+#define SONSEQ_SeqStep8Room8                       32      // 1 Bit, Bit 0
+#define     SONSEQ_SeqStep8Room8Mask 0x01
+#define     SONSEQ_SeqStep8Room8Shift 0
+#define SONSEQ_SeqStep8Room9                       33      // 1 Bit, Bit 7
+#define     SONSEQ_SeqStep8Room9Mask 0x80
+#define     SONSEQ_SeqStep8Room9Shift 7
+#define SONSEQ_SeqStep8Room10                      33      // 1 Bit, Bit 6
+#define     SONSEQ_SeqStep8Room10Mask 0x40
+#define     SONSEQ_SeqStep8Room10Shift 6
+#define SONSEQ_SeqStep8Room11                      33      // 1 Bit, Bit 5
+#define     SONSEQ_SeqStep8Room11Mask 0x20
+#define     SONSEQ_SeqStep8Room11Shift 5
+#define SONSEQ_SeqStep8Room12                      33      // 1 Bit, Bit 4
+#define     SONSEQ_SeqStep8Room12Mask 0x10
+#define     SONSEQ_SeqStep8Room12Shift 4
+#define SONSEQ_SeqStep8Room13                      33      // 1 Bit, Bit 3
+#define     SONSEQ_SeqStep8Room13Mask 0x08
+#define     SONSEQ_SeqStep8Room13Shift 3
+#define SONSEQ_SeqStep8Room14                      33      // 1 Bit, Bit 2
+#define     SONSEQ_SeqStep8Room14Mask 0x04
+#define     SONSEQ_SeqStep8Room14Shift 2
+#define SONSEQ_SeqStep8Room15                      33      // 1 Bit, Bit 1
+#define     SONSEQ_SeqStep8Room15Mask 0x02
+#define     SONSEQ_SeqStep8Room15Shift 1
+
+// Suspendiert
+#define ParamSONSEQ_SeqSuspended                        ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqSuspended)) & SONSEQ_SeqSuspendedMask))
+// Bei EIN (1) starten?
+#define ParamSONSEQ_SeqStartOn                          ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStartOn)) & SONSEQ_SeqStartOnMask))
+// Bei AUS (0) starten?
+#define ParamSONSEQ_SeqStartOff                         ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStartOff)) & SONSEQ_SeqStartOffMask))
+// Wiederholungsfilter
+#define ParamSONSEQ_SeqRepeatFilter                     (PT_SONSEQRepeatFilter)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqRepeatFilter)) & SONSEQ_SeqRepeatFilterMask) >> SONSEQ_SeqRepeatFilterShift)
+// Anzahl Schritte
+#define ParamSONSEQ_SeqStepCount                        ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStepCount)) & SONSEQ_SeqStepCountMask) >> SONSEQ_SeqStepCountShift)
+// Aktion
+#define ParamSONSEQ_SeqStep1Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Action)) & SONSEQ_SeqStep1ActionMask) >> SONSEQ_SeqStep1ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep1Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep1Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep1Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep1Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep1WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1WaitBase)) & SONSEQ_SeqStep1WaitBaseMask) >> SONSEQ_SeqStep1WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep1WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1WaitTime)) & SONSEQ_SeqStep1WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep1WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep1Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room1)) & SONSEQ_SeqStep1Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep1Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room2)) & SONSEQ_SeqStep1Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep1Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room3)) & SONSEQ_SeqStep1Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep1Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room4)) & SONSEQ_SeqStep1Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep1Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room5)) & SONSEQ_SeqStep1Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep1Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room6)) & SONSEQ_SeqStep1Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep1Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room7)) & SONSEQ_SeqStep1Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep1Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room8)) & SONSEQ_SeqStep1Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep1Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room9)) & SONSEQ_SeqStep1Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep1Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room10)) & SONSEQ_SeqStep1Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep1Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room11)) & SONSEQ_SeqStep1Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep1Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room12)) & SONSEQ_SeqStep1Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep1Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room13)) & SONSEQ_SeqStep1Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep1Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room14)) & SONSEQ_SeqStep1Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep1Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep1Room15)) & SONSEQ_SeqStep1Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep2Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Action)) & SONSEQ_SeqStep2ActionMask) >> SONSEQ_SeqStep2ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep2Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep2Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep2Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep2Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep2WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2WaitBase)) & SONSEQ_SeqStep2WaitBaseMask) >> SONSEQ_SeqStep2WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep2WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2WaitTime)) & SONSEQ_SeqStep2WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep2WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep2Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room1)) & SONSEQ_SeqStep2Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep2Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room2)) & SONSEQ_SeqStep2Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep2Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room3)) & SONSEQ_SeqStep2Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep2Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room4)) & SONSEQ_SeqStep2Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep2Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room5)) & SONSEQ_SeqStep2Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep2Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room6)) & SONSEQ_SeqStep2Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep2Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room7)) & SONSEQ_SeqStep2Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep2Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room8)) & SONSEQ_SeqStep2Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep2Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room9)) & SONSEQ_SeqStep2Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep2Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room10)) & SONSEQ_SeqStep2Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep2Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room11)) & SONSEQ_SeqStep2Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep2Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room12)) & SONSEQ_SeqStep2Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep2Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room13)) & SONSEQ_SeqStep2Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep2Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room14)) & SONSEQ_SeqStep2Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep2Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep2Room15)) & SONSEQ_SeqStep2Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep3Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Action)) & SONSEQ_SeqStep3ActionMask) >> SONSEQ_SeqStep3ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep3Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep3Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep3Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep3Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep3WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3WaitBase)) & SONSEQ_SeqStep3WaitBaseMask) >> SONSEQ_SeqStep3WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep3WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3WaitTime)) & SONSEQ_SeqStep3WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep3WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep3Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room1)) & SONSEQ_SeqStep3Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep3Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room2)) & SONSEQ_SeqStep3Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep3Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room3)) & SONSEQ_SeqStep3Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep3Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room4)) & SONSEQ_SeqStep3Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep3Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room5)) & SONSEQ_SeqStep3Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep3Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room6)) & SONSEQ_SeqStep3Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep3Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room7)) & SONSEQ_SeqStep3Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep3Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room8)) & SONSEQ_SeqStep3Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep3Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room9)) & SONSEQ_SeqStep3Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep3Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room10)) & SONSEQ_SeqStep3Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep3Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room11)) & SONSEQ_SeqStep3Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep3Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room12)) & SONSEQ_SeqStep3Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep3Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room13)) & SONSEQ_SeqStep3Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep3Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room14)) & SONSEQ_SeqStep3Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep3Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep3Room15)) & SONSEQ_SeqStep3Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep4Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Action)) & SONSEQ_SeqStep4ActionMask) >> SONSEQ_SeqStep4ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep4Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep4Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep4Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep4Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep4WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4WaitBase)) & SONSEQ_SeqStep4WaitBaseMask) >> SONSEQ_SeqStep4WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep4WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4WaitTime)) & SONSEQ_SeqStep4WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep4WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep4Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room1)) & SONSEQ_SeqStep4Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep4Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room2)) & SONSEQ_SeqStep4Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep4Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room3)) & SONSEQ_SeqStep4Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep4Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room4)) & SONSEQ_SeqStep4Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep4Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room5)) & SONSEQ_SeqStep4Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep4Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room6)) & SONSEQ_SeqStep4Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep4Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room7)) & SONSEQ_SeqStep4Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep4Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room8)) & SONSEQ_SeqStep4Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep4Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room9)) & SONSEQ_SeqStep4Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep4Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room10)) & SONSEQ_SeqStep4Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep4Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room11)) & SONSEQ_SeqStep4Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep4Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room12)) & SONSEQ_SeqStep4Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep4Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room13)) & SONSEQ_SeqStep4Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep4Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room14)) & SONSEQ_SeqStep4Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep4Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep4Room15)) & SONSEQ_SeqStep4Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep5Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Action)) & SONSEQ_SeqStep5ActionMask) >> SONSEQ_SeqStep5ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep5Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep5Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep5Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep5Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep5WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5WaitBase)) & SONSEQ_SeqStep5WaitBaseMask) >> SONSEQ_SeqStep5WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep5WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5WaitTime)) & SONSEQ_SeqStep5WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep5WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep5Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room1)) & SONSEQ_SeqStep5Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep5Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room2)) & SONSEQ_SeqStep5Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep5Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room3)) & SONSEQ_SeqStep5Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep5Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room4)) & SONSEQ_SeqStep5Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep5Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room5)) & SONSEQ_SeqStep5Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep5Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room6)) & SONSEQ_SeqStep5Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep5Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room7)) & SONSEQ_SeqStep5Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep5Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room8)) & SONSEQ_SeqStep5Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep5Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room9)) & SONSEQ_SeqStep5Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep5Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room10)) & SONSEQ_SeqStep5Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep5Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room11)) & SONSEQ_SeqStep5Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep5Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room12)) & SONSEQ_SeqStep5Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep5Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room13)) & SONSEQ_SeqStep5Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep5Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room14)) & SONSEQ_SeqStep5Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep5Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep5Room15)) & SONSEQ_SeqStep5Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep6Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Action)) & SONSEQ_SeqStep6ActionMask) >> SONSEQ_SeqStep6ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep6Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep6Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep6Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep6Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep6WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6WaitBase)) & SONSEQ_SeqStep6WaitBaseMask) >> SONSEQ_SeqStep6WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep6WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6WaitTime)) & SONSEQ_SeqStep6WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep6WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep6Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room1)) & SONSEQ_SeqStep6Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep6Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room2)) & SONSEQ_SeqStep6Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep6Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room3)) & SONSEQ_SeqStep6Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep6Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room4)) & SONSEQ_SeqStep6Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep6Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room5)) & SONSEQ_SeqStep6Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep6Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room6)) & SONSEQ_SeqStep6Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep6Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room7)) & SONSEQ_SeqStep6Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep6Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room8)) & SONSEQ_SeqStep6Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep6Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room9)) & SONSEQ_SeqStep6Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep6Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room10)) & SONSEQ_SeqStep6Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep6Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room11)) & SONSEQ_SeqStep6Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep6Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room12)) & SONSEQ_SeqStep6Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep6Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room13)) & SONSEQ_SeqStep6Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep6Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room14)) & SONSEQ_SeqStep6Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep6Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep6Room15)) & SONSEQ_SeqStep6Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep7Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Action)) & SONSEQ_SeqStep7ActionMask) >> SONSEQ_SeqStep7ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep7Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep7Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep7Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep7Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep7WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7WaitBase)) & SONSEQ_SeqStep7WaitBaseMask) >> SONSEQ_SeqStep7WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep7WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7WaitTime)) & SONSEQ_SeqStep7WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep7WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep7Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room1)) & SONSEQ_SeqStep7Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep7Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room2)) & SONSEQ_SeqStep7Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep7Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room3)) & SONSEQ_SeqStep7Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep7Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room4)) & SONSEQ_SeqStep7Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep7Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room5)) & SONSEQ_SeqStep7Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep7Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room6)) & SONSEQ_SeqStep7Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep7Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room7)) & SONSEQ_SeqStep7Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep7Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room8)) & SONSEQ_SeqStep7Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep7Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room9)) & SONSEQ_SeqStep7Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep7Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room10)) & SONSEQ_SeqStep7Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep7Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room11)) & SONSEQ_SeqStep7Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep7Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room12)) & SONSEQ_SeqStep7Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep7Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room13)) & SONSEQ_SeqStep7Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep7Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room14)) & SONSEQ_SeqStep7Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep7Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep7Room15)) & SONSEQ_SeqStep7Room15Mask))
+// Aktion
+#define ParamSONSEQ_SeqStep8Action                      (PT_SONSEQAction)((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Action)) & SONSEQ_SeqStep8ActionMask) >> SONSEQ_SeqStep8ActionShift)
+// Benachrichtigung Nr.
+#define ParamSONSEQ_SeqStep8Sound                       (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Sound)))
+// Lautstärke
+#define ParamSONSEQ_SeqStep8Volume                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Volume)))
+// Tonquelle Nr.
+#define ParamSONSEQ_SeqStep8Source                      (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Source)))
+// Gruppe von Lautsprecher
+#define ParamSONSEQ_SeqStep8Room                        (knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room)))
+// Zeitbasis
+#define ParamSONSEQ_SeqStep8WaitBase                    ((knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8WaitBase)) & SONSEQ_SeqStep8WaitBaseMask) >> SONSEQ_SeqStep8WaitBaseShift)
+// Zeit
+#define ParamSONSEQ_SeqStep8WaitTime                    (knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8WaitTime)) & SONSEQ_SeqStep8WaitTimeMask)
+// Zeit (in Millisekunden)
+#define ParamSONSEQ_SeqStep8WaitTimeMS                  (paramDelay(knx.paramWord(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8WaitTime))))
+// Lautsprecher 1
+#define ParamSONSEQ_SeqStep8Room1                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room1)) & SONSEQ_SeqStep8Room1Mask))
+// Lautsprecher 2
+#define ParamSONSEQ_SeqStep8Room2                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room2)) & SONSEQ_SeqStep8Room2Mask))
+// Lautsprecher 3
+#define ParamSONSEQ_SeqStep8Room3                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room3)) & SONSEQ_SeqStep8Room3Mask))
+// Lautsprecher 4
+#define ParamSONSEQ_SeqStep8Room4                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room4)) & SONSEQ_SeqStep8Room4Mask))
+// Lautsprecher 5
+#define ParamSONSEQ_SeqStep8Room5                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room5)) & SONSEQ_SeqStep8Room5Mask))
+// Lautsprecher 6
+#define ParamSONSEQ_SeqStep8Room6                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room6)) & SONSEQ_SeqStep8Room6Mask))
+// Lautsprecher 7
+#define ParamSONSEQ_SeqStep8Room7                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room7)) & SONSEQ_SeqStep8Room7Mask))
+// Lautsprecher 8
+#define ParamSONSEQ_SeqStep8Room8                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room8)) & SONSEQ_SeqStep8Room8Mask))
+// Lautsprecher 9
+#define ParamSONSEQ_SeqStep8Room9                       ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room9)) & SONSEQ_SeqStep8Room9Mask))
+// Lautsprecher 10
+#define ParamSONSEQ_SeqStep8Room10                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room10)) & SONSEQ_SeqStep8Room10Mask))
+// Lautsprecher 11
+#define ParamSONSEQ_SeqStep8Room11                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room11)) & SONSEQ_SeqStep8Room11Mask))
+// Lautsprecher 12
+#define ParamSONSEQ_SeqStep8Room12                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room12)) & SONSEQ_SeqStep8Room12Mask))
+// Lautsprecher 13
+#define ParamSONSEQ_SeqStep8Room13                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room13)) & SONSEQ_SeqStep8Room13Mask))
+// Lautsprecher 14
+#define ParamSONSEQ_SeqStep8Room14                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room14)) & SONSEQ_SeqStep8Room14Mask))
+// Lautsprecher 15
+#define ParamSONSEQ_SeqStep8Room15                      ((bool)(knx.paramByte(SONSEQ_ParamCalcIndex(SONSEQ_SeqStep8Room15)) & SONSEQ_SeqStep8Room15Mask))
+
+// deprecated
+#define SONSEQ_KoOffset 1800
+
+// Communication objects per channel (multiple occurrence)
+#define SONSEQ_KoBlockOffset 1800
+#define SONSEQ_KoBlockSize 1
+
+#define SONSEQ_KoCalcNumber(index) (index + SONSEQ_KoBlockOffset + _channelIndex * SONSEQ_KoBlockSize)
+#define SONSEQ_KoCalcIndex(number) ((number >= SONSEQ_KoCalcNumber(0) && number < SONSEQ_KoCalcNumber(SONSEQ_KoBlockSize)) ? (number - SONSEQ_KoBlockOffset) % SONSEQ_KoBlockSize : -1)
+#define SONSEQ_KoCalcChannel(number) ((number >= SONSEQ_KoBlockOffset && number < SONSEQ_KoBlockOffset + SONSEQ_ChannelCount * SONSEQ_KoBlockSize) ? (number - SONSEQ_KoBlockOffset) / SONSEQ_KoBlockSize : -1)
+
+#define SONSEQ_KoSeqTrigger 0
+
+// Auslösen
+#define KoSONSEQ_SeqTrigger                          (knx.getGroupObject(SONSEQ_KoCalcNumber(SONSEQ_KoSeqTrigger)))
+
+#define LOG_VisibleChannels                     16749      // uint8_t
+#define LOG_VacationKo                          16750      // 1 Bit, Bit 7
 #define     LOG_VacationKoMask 0x80
 #define     LOG_VacationKoShift 7
-#define LOG_HolidayKo                           16238      // 1 Bit, Bit 6
+#define LOG_HolidayKo                           16750      // 1 Bit, Bit 6
 #define     LOG_HolidayKoMask 0x40
 #define     LOG_HolidayKoShift 6
-#define LOG_VacationRead                        16238      // 1 Bit, Bit 5
+#define LOG_VacationRead                        16750      // 1 Bit, Bit 5
 #define     LOG_VacationReadMask 0x20
 #define     LOG_VacationReadShift 5
-#define LOG_HolidaySend                         16238      // 1 Bit, Bit 4
+#define LOG_HolidaySend                         16750      // 1 Bit, Bit 4
 #define     LOG_HolidaySendMask 0x10
 #define     LOG_HolidaySendShift 4
-#define LOG_Neujahr                             16239      // 1 Bit, Bit 7
+#define LOG_Neujahr                             16751      // 1 Bit, Bit 7
 #define     LOG_NeujahrMask 0x80
 #define     LOG_NeujahrShift 7
-#define LOG_DreiKoenige                         16239      // 1 Bit, Bit 6
+#define LOG_DreiKoenige                         16751      // 1 Bit, Bit 6
 #define     LOG_DreiKoenigeMask 0x40
 #define     LOG_DreiKoenigeShift 6
-#define LOG_Weiberfastnacht                     16239      // 1 Bit, Bit 5
+#define LOG_Weiberfastnacht                     16751      // 1 Bit, Bit 5
 #define     LOG_WeiberfastnachtMask 0x20
 #define     LOG_WeiberfastnachtShift 5
-#define LOG_Rosenmontag                         16239      // 1 Bit, Bit 4
+#define LOG_Rosenmontag                         16751      // 1 Bit, Bit 4
 #define     LOG_RosenmontagMask 0x10
 #define     LOG_RosenmontagShift 4
-#define LOG_Fastnachtsdienstag                  16239      // 1 Bit, Bit 3
+#define LOG_Fastnachtsdienstag                  16751      // 1 Bit, Bit 3
 #define     LOG_FastnachtsdienstagMask 0x08
 #define     LOG_FastnachtsdienstagShift 3
-#define LOG_Aschermittwoch                      16239      // 1 Bit, Bit 2
+#define LOG_Aschermittwoch                      16751      // 1 Bit, Bit 2
 #define     LOG_AschermittwochMask 0x04
 #define     LOG_AschermittwochShift 2
-#define LOG_Frauentag                           16239      // 1 Bit, Bit 1
+#define LOG_Frauentag                           16751      // 1 Bit, Bit 1
 #define     LOG_FrauentagMask 0x02
 #define     LOG_FrauentagShift 1
-#define LOG_Gruendonnerstag                     16239      // 1 Bit, Bit 0
+#define LOG_Gruendonnerstag                     16751      // 1 Bit, Bit 0
 #define     LOG_GruendonnerstagMask 0x01
 #define     LOG_GruendonnerstagShift 0
-#define LOG_Karfreitag                          16240      // 1 Bit, Bit 7
+#define LOG_Karfreitag                          16752      // 1 Bit, Bit 7
 #define     LOG_KarfreitagMask 0x80
 #define     LOG_KarfreitagShift 7
-#define LOG_Ostersonntag                        16240      // 1 Bit, Bit 6
+#define LOG_Ostersonntag                        16752      // 1 Bit, Bit 6
 #define     LOG_OstersonntagMask 0x40
 #define     LOG_OstersonntagShift 6
-#define LOG_Ostermontag                         16240      // 1 Bit, Bit 5
+#define LOG_Ostermontag                         16752      // 1 Bit, Bit 5
 #define     LOG_OstermontagMask 0x20
 #define     LOG_OstermontagShift 5
-#define LOG_TagDerArbeit                        16240      // 1 Bit, Bit 4
+#define LOG_TagDerArbeit                        16752      // 1 Bit, Bit 4
 #define     LOG_TagDerArbeitMask 0x10
 #define     LOG_TagDerArbeitShift 4
-#define LOG_Himmelfahrt                         16240      // 1 Bit, Bit 3
+#define LOG_Himmelfahrt                         16752      // 1 Bit, Bit 3
 #define     LOG_HimmelfahrtMask 0x08
 #define     LOG_HimmelfahrtShift 3
-#define LOG_Pfingstsonntag                      16240      // 1 Bit, Bit 2
+#define LOG_Pfingstsonntag                      16752      // 1 Bit, Bit 2
 #define     LOG_PfingstsonntagMask 0x04
 #define     LOG_PfingstsonntagShift 2
-#define LOG_Pfingstmontag                       16240      // 1 Bit, Bit 1
+#define LOG_Pfingstmontag                       16752      // 1 Bit, Bit 1
 #define     LOG_PfingstmontagMask 0x02
 #define     LOG_PfingstmontagShift 1
-#define LOG_Fronleichnam                        16240      // 1 Bit, Bit 0
+#define LOG_Fronleichnam                        16752      // 1 Bit, Bit 0
 #define     LOG_FronleichnamMask 0x01
 #define     LOG_FronleichnamShift 0
-#define LOG_Friedensfest                        16241      // 1 Bit, Bit 7
+#define LOG_Friedensfest                        16753      // 1 Bit, Bit 7
 #define     LOG_FriedensfestMask 0x80
 #define     LOG_FriedensfestShift 7
-#define LOG_MariaHimmelfahrt                    16241      // 1 Bit, Bit 6
+#define LOG_MariaHimmelfahrt                    16753      // 1 Bit, Bit 6
 #define     LOG_MariaHimmelfahrtMask 0x40
 #define     LOG_MariaHimmelfahrtShift 6
-#define LOG_DeutscheEinheit                     16241      // 1 Bit, Bit 5
+#define LOG_DeutscheEinheit                     16753      // 1 Bit, Bit 5
 #define     LOG_DeutscheEinheitMask 0x20
 #define     LOG_DeutscheEinheitShift 5
-#define LOG_Reformationstag                     16241      // 1 Bit, Bit 4
+#define LOG_Reformationstag                     16753      // 1 Bit, Bit 4
 #define     LOG_ReformationstagMask 0x10
 #define     LOG_ReformationstagShift 4
-#define LOG_Allerheiligen                       16241      // 1 Bit, Bit 3
+#define LOG_Allerheiligen                       16753      // 1 Bit, Bit 3
 #define     LOG_AllerheiligenMask 0x08
 #define     LOG_AllerheiligenShift 3
-#define LOG_BussBettag                          16241      // 1 Bit, Bit 2
+#define LOG_BussBettag                          16753      // 1 Bit, Bit 2
 #define     LOG_BussBettagMask 0x04
 #define     LOG_BussBettagShift 2
-#define LOG_Advent1                             16241      // 1 Bit, Bit 1
+#define LOG_Advent1                             16753      // 1 Bit, Bit 1
 #define     LOG_Advent1Mask 0x02
 #define     LOG_Advent1Shift 1
-#define LOG_Advent2                             16241      // 1 Bit, Bit 0
+#define LOG_Advent2                             16753      // 1 Bit, Bit 0
 #define     LOG_Advent2Mask 0x01
 #define     LOG_Advent2Shift 0
-#define LOG_Advent3                             16242      // 1 Bit, Bit 7
+#define LOG_Advent3                             16754      // 1 Bit, Bit 7
 #define     LOG_Advent3Mask 0x80
 #define     LOG_Advent3Shift 7
-#define LOG_Advent4                             16242      // 1 Bit, Bit 6
+#define LOG_Advent4                             16754      // 1 Bit, Bit 6
 #define     LOG_Advent4Mask 0x40
 #define     LOG_Advent4Shift 6
-#define LOG_Heiligabend                         16242      // 1 Bit, Bit 5
+#define LOG_Heiligabend                         16754      // 1 Bit, Bit 5
 #define     LOG_HeiligabendMask 0x20
 #define     LOG_HeiligabendShift 5
-#define LOG_Weihnachtstag1                      16242      // 1 Bit, Bit 4
+#define LOG_Weihnachtstag1                      16754      // 1 Bit, Bit 4
 #define     LOG_Weihnachtstag1Mask 0x10
 #define     LOG_Weihnachtstag1Shift 4
-#define LOG_Weihnachtstag2                      16242      // 1 Bit, Bit 3
+#define LOG_Weihnachtstag2                      16754      // 1 Bit, Bit 3
 #define     LOG_Weihnachtstag2Mask 0x08
 #define     LOG_Weihnachtstag2Shift 3
-#define LOG_Silvester                           16242      // 1 Bit, Bit 2
+#define LOG_Silvester                           16754      // 1 Bit, Bit 2
 #define     LOG_SilvesterMask 0x04
 #define     LOG_SilvesterShift 2
-#define LOG_Nationalfeiertag                    16242      // 1 Bit, Bit 1
+#define LOG_Nationalfeiertag                    16754      // 1 Bit, Bit 1
 #define     LOG_NationalfeiertagMask 0x02
 #define     LOG_NationalfeiertagShift 1
-#define LOG_MariaEmpfaengnis                    16242      // 1 Bit, Bit 0
+#define LOG_MariaEmpfaengnis                    16754      // 1 Bit, Bit 0
 #define     LOG_MariaEmpfaengnisMask 0x01
 #define     LOG_MariaEmpfaengnisShift 0
-#define LOG_NationalfeiertagSchweiz             16243      // 1 Bit, Bit 7
+#define LOG_NationalfeiertagSchweiz             16755      // 1 Bit, Bit 7
 #define     LOG_NationalfeiertagSchweizMask 0x80
 #define     LOG_NationalfeiertagSchweizShift 7
-#define LOG_Totensonntag                        16243      // 1 Bit, Bit 6
+#define LOG_Totensonntag                        16755      // 1 Bit, Bit 6
 #define     LOG_TotensonntagMask 0x40
 #define     LOG_TotensonntagShift 6
-#define LOG_Weltkindertag                       16243      // 1 Bit, Bit 5
+#define LOG_Weltkindertag                       16755      // 1 Bit, Bit 5
 #define     LOG_WeltkindertagMask 0x20
 #define     LOG_WeltkindertagShift 5
-#define LOG_UserFormula1                        16244      // char*, 99 Byte
+#define LOG_UserFormula1                        16756      // char*, 99 Byte
 #define     LOG_UserFormula1Length 99
-#define LOG_UserFormula1Active                  16343      // 1 Bit, Bit 7
+#define LOG_UserFormula1Active                  16855      // 1 Bit, Bit 7
 #define     LOG_UserFormula1ActiveMask 0x80
 #define     LOG_UserFormula1ActiveShift 7
-#define LOG_UserFormula2                        16344      // char*, 99 Byte
+#define LOG_UserFormula2                        16856      // char*, 99 Byte
 #define     LOG_UserFormula2Length 99
-#define LOG_UserFormula2Active                  16443      // 1 Bit, Bit 7
+#define LOG_UserFormula2Active                  16955      // 1 Bit, Bit 7
 #define     LOG_UserFormula2ActiveMask 0x80
 #define     LOG_UserFormula2ActiveShift 7
-#define LOG_UserFormula3                        16444      // char*, 99 Byte
+#define LOG_UserFormula3                        16956      // char*, 99 Byte
 #define     LOG_UserFormula3Length 99
-#define LOG_UserFormula3Active                  16543      // 1 Bit, Bit 7
+#define LOG_UserFormula3Active                  17055      // 1 Bit, Bit 7
 #define     LOG_UserFormula3ActiveMask 0x80
 #define     LOG_UserFormula3ActiveShift 7
-#define LOG_UserFormula4                        16544      // char*, 99 Byte
+#define LOG_UserFormula4                        17056      // char*, 99 Byte
 #define     LOG_UserFormula4Length 99
-#define LOG_UserFormula4Active                  16643      // 1 Bit, Bit 7
+#define LOG_UserFormula4Active                  17155      // 1 Bit, Bit 7
 #define     LOG_UserFormula4ActiveMask 0x80
 #define     LOG_UserFormula4ActiveShift 7
-#define LOG_UserFormula5                        16644      // char*, 99 Byte
+#define LOG_UserFormula5                        17156      // char*, 99 Byte
 #define     LOG_UserFormula5Length 99
-#define LOG_UserFormula5Active                  16743      // 1 Bit, Bit 7
+#define LOG_UserFormula5Active                  17255      // 1 Bit, Bit 7
 #define     LOG_UserFormula5ActiveMask 0x80
 #define     LOG_UserFormula5ActiveShift 7
-#define LOG_UserFormula6                        16744      // char*, 99 Byte
+#define LOG_UserFormula6                        17256      // char*, 99 Byte
 #define     LOG_UserFormula6Length 99
-#define LOG_UserFormula6Active                  16843      // 1 Bit, Bit 7
+#define LOG_UserFormula6Active                  17355      // 1 Bit, Bit 7
 #define     LOG_UserFormula6ActiveMask 0x80
 #define     LOG_UserFormula6ActiveShift 7
-#define LOG_UserFormula7                        16844      // char*, 99 Byte
+#define LOG_UserFormula7                        17356      // char*, 99 Byte
 #define     LOG_UserFormula7Length 99
-#define LOG_UserFormula7Active                  16943      // 1 Bit, Bit 7
+#define LOG_UserFormula7Active                  17455      // 1 Bit, Bit 7
 #define     LOG_UserFormula7ActiveMask 0x80
 #define     LOG_UserFormula7ActiveShift 7
-#define LOG_UserFormula8                        16944      // char*, 99 Byte
+#define LOG_UserFormula8                        17456      // char*, 99 Byte
 #define     LOG_UserFormula8Length 99
-#define LOG_UserFormula8Active                  17043      // 1 Bit, Bit 7
+#define LOG_UserFormula8Active                  17555      // 1 Bit, Bit 7
 #define     LOG_UserFormula8ActiveMask 0x80
 #define     LOG_UserFormula8ActiveShift 7
-#define LOG_UserFormula9                        17044      // char*, 99 Byte
+#define LOG_UserFormula9                        17556      // char*, 99 Byte
 #define     LOG_UserFormula9Length 99
-#define LOG_UserFormula9Active                  17143      // 1 Bit, Bit 7
+#define LOG_UserFormula9Active                  17655      // 1 Bit, Bit 7
 #define     LOG_UserFormula9ActiveMask 0x80
 #define     LOG_UserFormula9ActiveShift 7
-#define LOG_UserFormula10                       17144      // char*, 99 Byte
+#define LOG_UserFormula10                       17656      // char*, 99 Byte
 #define     LOG_UserFormula10Length 99
-#define LOG_UserFormula10Active                 17243      // 1 Bit, Bit 7
+#define LOG_UserFormula10Active                 17755      // 1 Bit, Bit 7
 #define     LOG_UserFormula10ActiveMask 0x80
 #define     LOG_UserFormula10ActiveShift 7
-#define LOG_UserFormula11                       17244      // char*, 99 Byte
+#define LOG_UserFormula11                       17756      // char*, 99 Byte
 #define     LOG_UserFormula11Length 99
-#define LOG_UserFormula11Active                 17343      // 1 Bit, Bit 7
+#define LOG_UserFormula11Active                 17855      // 1 Bit, Bit 7
 #define     LOG_UserFormula11ActiveMask 0x80
 #define     LOG_UserFormula11ActiveShift 7
-#define LOG_UserFormula12                       17344      // char*, 99 Byte
+#define LOG_UserFormula12                       17856      // char*, 99 Byte
 #define     LOG_UserFormula12Length 99
-#define LOG_UserFormula12Active                 17443      // 1 Bit, Bit 7
+#define LOG_UserFormula12Active                 17955      // 1 Bit, Bit 7
 #define     LOG_UserFormula12ActiveMask 0x80
 #define     LOG_UserFormula12ActiveShift 7
-#define LOG_UserFormula13                       17444      // char*, 99 Byte
+#define LOG_UserFormula13                       17956      // char*, 99 Byte
 #define     LOG_UserFormula13Length 99
-#define LOG_UserFormula13Active                 17543      // 1 Bit, Bit 7
+#define LOG_UserFormula13Active                 18055      // 1 Bit, Bit 7
 #define     LOG_UserFormula13ActiveMask 0x80
 #define     LOG_UserFormula13ActiveShift 7
-#define LOG_UserFormula14                       17544      // char*, 99 Byte
+#define LOG_UserFormula14                       18056      // char*, 99 Byte
 #define     LOG_UserFormula14Length 99
-#define LOG_UserFormula14Active                 17643      // 1 Bit, Bit 7
+#define LOG_UserFormula14Active                 18155      // 1 Bit, Bit 7
 #define     LOG_UserFormula14ActiveMask 0x80
 #define     LOG_UserFormula14ActiveShift 7
-#define LOG_UserFormula15                       17644      // char*, 99 Byte
+#define LOG_UserFormula15                       18156      // char*, 99 Byte
 #define     LOG_UserFormula15Length 99
-#define LOG_UserFormula15Active                 17743      // 1 Bit, Bit 7
+#define LOG_UserFormula15Active                 18255      // 1 Bit, Bit 7
 #define     LOG_UserFormula15ActiveMask 0x80
 #define     LOG_UserFormula15ActiveShift 7
-#define LOG_UserFormula16                       17744      // char*, 99 Byte
+#define LOG_UserFormula16                       18256      // char*, 99 Byte
 #define     LOG_UserFormula16Length 99
-#define LOG_UserFormula16Active                 17843      // 1 Bit, Bit 7
+#define LOG_UserFormula16Active                 18355      // 1 Bit, Bit 7
 #define     LOG_UserFormula16ActiveMask 0x80
 #define     LOG_UserFormula16ActiveShift 7
-#define LOG_UserFormula17                       17844      // char*, 99 Byte
+#define LOG_UserFormula17                       18356      // char*, 99 Byte
 #define     LOG_UserFormula17Length 99
-#define LOG_UserFormula17Active                 17943      // 1 Bit, Bit 7
+#define LOG_UserFormula17Active                 18455      // 1 Bit, Bit 7
 #define     LOG_UserFormula17ActiveMask 0x80
 #define     LOG_UserFormula17ActiveShift 7
-#define LOG_UserFormula18                       17944      // char*, 99 Byte
+#define LOG_UserFormula18                       18456      // char*, 99 Byte
 #define     LOG_UserFormula18Length 99
-#define LOG_UserFormula18Active                 18043      // 1 Bit, Bit 7
+#define LOG_UserFormula18Active                 18555      // 1 Bit, Bit 7
 #define     LOG_UserFormula18ActiveMask 0x80
 #define     LOG_UserFormula18ActiveShift 7
-#define LOG_UserFormula19                       18044      // char*, 99 Byte
+#define LOG_UserFormula19                       18556      // char*, 99 Byte
 #define     LOG_UserFormula19Length 99
-#define LOG_UserFormula19Active                 18143      // 1 Bit, Bit 7
+#define LOG_UserFormula19Active                 18655      // 1 Bit, Bit 7
 #define     LOG_UserFormula19ActiveMask 0x80
 #define     LOG_UserFormula19ActiveShift 7
-#define LOG_UserFormula20                       18144      // char*, 99 Byte
+#define LOG_UserFormula20                       18656      // char*, 99 Byte
 #define     LOG_UserFormula20Length 99
-#define LOG_UserFormula20Active                 18243      // 1 Bit, Bit 7
+#define LOG_UserFormula20Active                 18755      // 1 Bit, Bit 7
 #define     LOG_UserFormula20ActiveMask 0x80
 #define     LOG_UserFormula20ActiveShift 7
-#define LOG_UserFormula21                       18244      // char*, 99 Byte
+#define LOG_UserFormula21                       18756      // char*, 99 Byte
 #define     LOG_UserFormula21Length 99
-#define LOG_UserFormula21Active                 18343      // 1 Bit, Bit 7
+#define LOG_UserFormula21Active                 18855      // 1 Bit, Bit 7
 #define     LOG_UserFormula21ActiveMask 0x80
 #define     LOG_UserFormula21ActiveShift 7
-#define LOG_UserFormula22                       18344      // char*, 99 Byte
+#define LOG_UserFormula22                       18856      // char*, 99 Byte
 #define     LOG_UserFormula22Length 99
-#define LOG_UserFormula22Active                 18443      // 1 Bit, Bit 7
+#define LOG_UserFormula22Active                 18955      // 1 Bit, Bit 7
 #define     LOG_UserFormula22ActiveMask 0x80
 #define     LOG_UserFormula22ActiveShift 7
-#define LOG_UserFormula23                       18444      // char*, 99 Byte
+#define LOG_UserFormula23                       18956      // char*, 99 Byte
 #define     LOG_UserFormula23Length 99
-#define LOG_UserFormula23Active                 18543      // 1 Bit, Bit 7
+#define LOG_UserFormula23Active                 19055      // 1 Bit, Bit 7
 #define     LOG_UserFormula23ActiveMask 0x80
 #define     LOG_UserFormula23ActiveShift 7
-#define LOG_UserFormula24                       18544      // char*, 99 Byte
+#define LOG_UserFormula24                       19056      // char*, 99 Byte
 #define     LOG_UserFormula24Length 99
-#define LOG_UserFormula24Active                 18643      // 1 Bit, Bit 7
+#define LOG_UserFormula24Active                 19155      // 1 Bit, Bit 7
 #define     LOG_UserFormula24ActiveMask 0x80
 #define     LOG_UserFormula24ActiveShift 7
-#define LOG_UserFormula25                       18644      // char*, 99 Byte
+#define LOG_UserFormula25                       19156      // char*, 99 Byte
 #define     LOG_UserFormula25Length 99
-#define LOG_UserFormula25Active                 18743      // 1 Bit, Bit 7
+#define LOG_UserFormula25Active                 19255      // 1 Bit, Bit 7
 #define     LOG_UserFormula25ActiveMask 0x80
 #define     LOG_UserFormula25ActiveShift 7
-#define LOG_UserFormula26                       18744      // char*, 99 Byte
+#define LOG_UserFormula26                       19256      // char*, 99 Byte
 #define     LOG_UserFormula26Length 99
-#define LOG_UserFormula26Active                 18843      // 1 Bit, Bit 7
+#define LOG_UserFormula26Active                 19355      // 1 Bit, Bit 7
 #define     LOG_UserFormula26ActiveMask 0x80
 #define     LOG_UserFormula26ActiveShift 7
-#define LOG_UserFormula27                       18844      // char*, 99 Byte
+#define LOG_UserFormula27                       19356      // char*, 99 Byte
 #define     LOG_UserFormula27Length 99
-#define LOG_UserFormula27Active                 18943      // 1 Bit, Bit 7
+#define LOG_UserFormula27Active                 19455      // 1 Bit, Bit 7
 #define     LOG_UserFormula27ActiveMask 0x80
 #define     LOG_UserFormula27ActiveShift 7
-#define LOG_UserFormula28                       18944      // char*, 99 Byte
+#define LOG_UserFormula28                       19456      // char*, 99 Byte
 #define     LOG_UserFormula28Length 99
-#define LOG_UserFormula28Active                 19043      // 1 Bit, Bit 7
+#define LOG_UserFormula28Active                 19555      // 1 Bit, Bit 7
 #define     LOG_UserFormula28ActiveMask 0x80
 #define     LOG_UserFormula28ActiveShift 7
-#define LOG_UserFormula29                       19044      // char*, 99 Byte
+#define LOG_UserFormula29                       19556      // char*, 99 Byte
 #define     LOG_UserFormula29Length 99
-#define LOG_UserFormula29Active                 19143      // 1 Bit, Bit 7
+#define LOG_UserFormula29Active                 19655      // 1 Bit, Bit 7
 #define     LOG_UserFormula29ActiveMask 0x80
 #define     LOG_UserFormula29ActiveShift 7
-#define LOG_UserFormula30                       19144      // char*, 99 Byte
+#define LOG_UserFormula30                       19656      // char*, 99 Byte
 #define     LOG_UserFormula30Length 99
-#define LOG_UserFormula30Active                 19243      // 1 Bit, Bit 7
+#define LOG_UserFormula30Active                 19755      // 1 Bit, Bit 7
 #define     LOG_UserFormula30ActiveMask 0x80
 #define     LOG_UserFormula30ActiveShift 7
 
@@ -5175,7 +6062,7 @@
 #define LOG_ChannelCount 50
 
 // Parameter per channel
-#define LOG_ParamBlockOffset 19244
+#define LOG_ParamBlockOffset 19756
 #define LOG_ParamBlockSize 89
 #define LOG_ParamCalcIndex(index) (index + LOG_ParamBlockOffset + _channelIndex * LOG_ParamBlockSize)
 
@@ -7083,7 +7970,7 @@
 #define FCB_ChannelCount 15
 
 // Parameter per channel
-#define FCB_ParamBlockOffset 23694
+#define FCB_ParamBlockOffset 24206
 #define FCB_ParamBlockSize 81
 #define FCB_ParamCalcIndex(index) (index + FCB_ParamBlockOffset + _channelIndex * FCB_ParamBlockSize)
 
@@ -8169,6 +9056,30 @@ enum class PT_SONSourceType
     TVIn = 6,
     SonosPlaylist = 7,
     SonosUri = 8
+};
+
+enum class PT_SONSEQRepeatFilter
+{
+    All = 0,
+    OnlyOn = 1,
+    OnlyOff = 2,
+    None = 3
+};
+
+enum class PT_SONSEQAction
+{
+    None = 0,
+    Sound = 1,
+    Pause = 2,
+    Play = 3,
+    Stop = 4,
+    Volume = 5,
+    Mute = 6,
+    Unmute = 7,
+    Source = 8,
+    Join = 9,
+    Unjoin = 10,
+    Wait = 11
 };
 
 enum class PT_Logic
