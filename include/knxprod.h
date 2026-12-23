@@ -4013,6 +4013,8 @@
 #define     WIP_WIPSipUserLength 32
 #define WIP_WIPSipPass                          7072      // char*, 32 Byte
 #define     WIP_WIPSipPassLength 32
+#define WIP_WIPSipServer                        7104      // IP address, 4 Byte
+#define WIP_WIPSipPort                          7108      // uint16_t
 #define WIP_WIPReserve                          7119      // uint8_t
 
 // TLS verwenden
@@ -4068,6 +4070,10 @@
 // SIP-Passwort
 #define ParamWIP_WIPSipPass                          (knx.paramData(WIP_WIPSipPass))
 #define ParamWIP_WIPSipPassStr                       (knx.paramString(WIP_WIPSipPass, WIP_WIPSipPassLength))
+// SIP-Server (IP-Adresse)
+#define ParamWIP_WIPSipServer                        (knx.paramInt(WIP_WIPSipServer))
+// SIP-Port (TCP)
+#define ParamWIP_WIPSipPort                          (knx.paramWord(WIP_WIPSipPort))
 // 
 #define ParamWIP_WIPReserve                          (knx.paramByte(WIP_WIPReserve))
 
